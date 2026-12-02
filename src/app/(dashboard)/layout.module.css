@@ -1,0 +1,17 @@
+.main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  padding: var(--space-7) var(--space-6);
+}
+
+.content {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .main {
+    margin-left: 0;
+    padding: var(--space-5) var(--space-4) calc(96px + env(safe-area-inset-bottom));
+  }
+}
