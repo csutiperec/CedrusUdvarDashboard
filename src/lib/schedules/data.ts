@@ -1,4 +1,3 @@
-import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isoWeekday, localDateKey, timeToMinutes, zonedInstant } from "./time";
 import type { Amenity, AmenityId, Booking, Slot, TrashDay, TrashDuty } from "./types";

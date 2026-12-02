@@ -3,28 +3,11 @@
 
 .page {
   max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
   color: var(--label, #000);
 }
 
-.header { margin-bottom: 20px; }
-
-.largeTitle {
-  font-size: 34px;
-  line-height: 41px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  margin: 0;
-}
-
-.subtitle {
-  margin: 4px 0 0;
-  font-size: 15px;
-  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
-}
-
-.section { margin-top: 28px; }
+.section { margin-top: var(--space-5, 24px); }
+.page > header + .section { margin-top: 0; }
 
 .sectionHeader {
   margin: 0 16px 6px;
@@ -46,7 +29,7 @@
   margin: 0;
   padding: 0;
   background: var(--surface, #fff);
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-md, 14px);
   overflow: hidden;
 }
 
@@ -89,7 +72,7 @@
   color: var(--secondary-label, rgba(60, 60, 67, 0.6));
 }
 
-.mine { color: var(--accent, #007aff); }
+.mine { color: var(--tint, var(--accent, #007aff)); }
 
 .rowActions {
   display: flex;
@@ -130,8 +113,8 @@
 }
 
 .buttonTinted {
-  color: var(--accent, #007aff);
-  background: color-mix(in srgb, var(--accent, #007aff) 15%, transparent);
+  color: var(--tint, var(--accent, #007aff));
+  background: color-mix(in srgb, var(--tint, var(--accent, #007aff)) 15%, transparent);
 }
 
 .buttonDestructive {
@@ -140,7 +123,7 @@
 }
 
 .buttonPlain {
-  color: var(--accent, #007aff);
+  color: var(--tint, var(--accent, #007aff));
   background: transparent;
   font-weight: 400;
   padding: 6px 4px;
@@ -160,7 +143,7 @@
 .check:focus-visible,
 .checkDone:focus-visible,
 .day:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent, #007aff) 50%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--tint, var(--accent, #007aff)) 50%, transparent);
   outline-offset: 2px;
 }
 
@@ -192,7 +175,7 @@
 }
 
 .link {
-  color: var(--accent, #007aff);
+  color: var(--tint, var(--accent, #007aff));
   text-decoration: none;
   font-size: 15px;
 }
@@ -240,21 +223,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dayActive { background: var(--accent, #007aff); color: #fff; }
+.dayActive { background: var(--tint, var(--accent, #007aff)); color: #fff; }
 .dayActive .dayName { color: rgba(255, 255, 255, 0.85); }
 
 /* Avatars */
-
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  object-fit: cover;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(180deg, #a5abb8, #858994);
-}
 
 .avatarEmpty {
   flex: 0 0 auto;
@@ -292,7 +264,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-md, 14px);
   background: var(--surface, #fff);
 }
 

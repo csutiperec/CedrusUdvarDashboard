@@ -3,7 +3,10 @@ import { formatTime, isDateKey, localDateKey, relativeDay, addDays } from "@/lib
 import type { AmenityId } from "@/lib/schedules/types";
 import { DayStrip } from "./DayStrip";
 import { SlotRow } from "./SlotRow";
+import { PageHeader } from "@/components/ui/PageHeader";
 import styles from "./schedules.module.css";
+
+const TINT: Record<AmenityId, string> = { pool: "var(--teal)", grill: "var(--orange)" };
 
 function hours(minutes: number) {
   return minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} min`;
@@ -27,11 +30,8 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
   ];
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.largeTitle}>{amenity.name}</h1>
-        <p className={styles.subtitle}>{rules.join(" · ")}</p>
-      </header>
+    <div className={styles.page} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
+      <PageHeader title={amenity.name} subtitle={rules.join(" · ")} />
 
       {mine.length > 0 && (
         <section className={styles.section}>
