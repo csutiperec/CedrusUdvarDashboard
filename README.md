@@ -1,6 +1,6 @@
 # Cedrus Udvar Dashboard
 
-Residents' dashboard for Cedrus Udvar: sign in with Facebook, then book the pool or grill and check the trash rota.
+Residents' dashboard for Cedrus Udvar: sign in with Facebook, then book the pool or grill, check the trash rota, earn community points for helping out, and report problems.
 
 - **Frontend:** Next.js 15 (App Router, TypeScript), plain CSS modules with Apple-style design tokens (light and dark).
 - **Backend:** Supabase (Postgres + Auth, Facebook provider).
@@ -14,16 +14,19 @@ src/
     (dashboard)/        signed-in area (layout with sidebar / tab bar)
       page.tsx          overview
       pool/ grill/ trash/   schedule pages
+      tasks/ leaderboard/ problems/   community pages
     login/              Facebook sign-in page
     auth/callback/      OAuth code -> session exchange
     auth/signout/       POST to sign out
     globals.css         design tokens (colours, radii, spacing, type)
   components/
     nav/                sidebar + mobile tab bar, nav items
+    community/          task rows, problem rows, sheets, segmented control
     ui/                 Card, PageHeader, Avatar, icons
   lib/
     supabase/           client.ts (browser), server.ts (server), middleware.ts (session refresh + route guard)
     auth.ts             requireUser() helper
+    community/          data loading + server actions for tasks, points, problems
   middleware.ts         sends signed-out visitors to /login
 supabase/migrations/    SQL to run on your Supabase project
 ```
@@ -96,3 +99,16 @@ The UI follows Apple's Human Interface Guidelines: the system font stack (SF Pro
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
+
+## Community points, tasks and problems
+
+- **Tasks:** any resident posts a task worth 5, 10, 20 or 50 points (the database allows 1-50). Someone else taps **I'll do it**, then **Mark as done**. The person who posted it confirms, and only then are the points awarded. Nobody can claim their own task or confirm their own work.
+- **Leaderboard:** ranks residents by points this month (Budapest time) or all time. Ties share a rank.
+- **Problems:** any resident reports a problem with a category, location and optional photo (JPEG, PNG or WebP, up to 5 MB). Others can tap **Me too**. The reporter or an admin moves it to *In progress* or *Resolved*.
+- **Admins** can confirm any task and manage any problem. Make someone an admin in the Supabase SQL editor:
+  ```sql
+  update public.profiles set is_admin = true
+  where id = (select id from auth.users where email = 'someone@example.com');
+  ```
+- Photos go to a private Storage bucket, `problem-photos`, created by `0003_community.sql`. Signed-in residents can see them; each resident can only upload into their own folder.
+

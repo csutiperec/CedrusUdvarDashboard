@@ -1,0 +1,692 @@
+/* Community pages: tasks, leaderboard, problems.
+   iOS inset-grouped lists, segmented controls and sheets, built on globals.css tokens. */
+
+.page {
+  max-width: 760px;
+}
+
+.section {
+  margin-top: var(--space-6);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 var(--space-4) 6px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--secondary-label);
+}
+
+.footnote {
+  margin: var(--space-2) var(--space-4) 0;
+  font-size: 13px;
+  color: var(--secondary-label);
+}
+
+/* ---------- Grouped list ---------- */
+
+.group {
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 12px var(--space-4);
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-4);
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.rowCenter {
+  align-items: center;
+}
+
+.rowHighlight {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rowText {
+  font-size: 15px;
+  color: var(--label);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 13px;
+  color: var(--secondary-label);
+}
+
+.metaIcon {
+  vertical-align: -2px;
+  margin-right: 2px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.note {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  font-size: 15px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--secondary-label);
+  font-size: 15px;
+}
+
+.emptyTitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+  margin-bottom: 2px;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--red);
+}
+
+/* ---------- Pills and badges ---------- */
+
+.points {
+  flex: 0 0 auto;
+  min-width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--indigo) 14%, transparent);
+  color: var(--indigo);
+  font-family: var(--font-rounded);
+  line-height: 1.1;
+}
+
+.pointsValue {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pointsUnit {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tint, var(--secondary-label));
+  background: color-mix(in srgb, var(--tint, var(--secondary-label)) 14%, transparent);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.buttonFilled,
+.buttonTinted,
+.buttonDestructive,
+.buttonPlain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 7px 16px;
+  white-space: nowrap;
+  transition: opacity 0.15s var(--ease), transform 0.1s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buttonFilled {
+  color: #fff;
+  background: var(--tint, var(--accent));
+}
+
+.buttonTinted {
+  color: var(--tint, var(--accent));
+  background: color-mix(in srgb, var(--tint, var(--accent)) 15%, transparent);
+}
+
+.buttonDestructive {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+
+.buttonPlain {
+  color: var(--tint, var(--accent));
+  font-weight: 400;
+  padding: 7px 6px;
+}
+
+.buttonFilled:active,
+.buttonTinted:active,
+.buttonDestructive:active,
+.buttonPlain:active {
+  transform: scale(0.96);
+  opacity: 0.75;
+}
+
+.buttonFilled:disabled,
+.buttonTinted:disabled,
+.buttonDestructive:disabled,
+.buttonPlain:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary-label);
+  background: var(--fill);
+  font-variant-numeric: tabular-nums;
+}
+
+.voteOn {
+  color: #fff;
+  background: var(--accent);
+}
+
+/* ---------- Summary tiles ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--secondary-label);
+}
+
+.statValue {
+  font-family: var(--font-rounded);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .stat {
+    padding: 12px;
+  }
+
+  .statValue {
+    font-size: 22px;
+  }
+}
+
+/* ---------- Segmented control ---------- */
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill);
+  margin-bottom: var(--space-5);
+}
+
+.segment {
+  flex: 1;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label);
+  transition: background 0.2s var(--ease);
+}
+
+.segmentActive {
+  background: var(--surface-elevated);
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Leaderboard ---------- */
+
+.podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.podiumSpot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-4) var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  min-width: 0;
+}
+
+.podiumFirst {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-5);
+}
+
+.podiumAvatar {
+  position: relative;
+}
+
+.medal {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.podiumName {
+  font-size: 15px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podiumPoints {
+  font-family: var(--font-rounded);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank {
+  flex: 0 0 auto;
+  width: 28px;
+  text-align: center;
+  font-family: var(--font-rounded);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  flex: 0 0 auto;
+  text-align: right;
+  font-family: var(--font-rounded);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreUnit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary-label);
+  margin-left: 3px;
+}
+
+/* ---------- Problems ---------- */
+
+.categoryTile {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.photo {
+  display: block;
+  margin-top: var(--space-2);
+  width: 100%;
+  max-width: 360px;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+
+/* ---------- Sheet (modal dialog) ---------- */
+
+.sheet {
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  border: none;
+  border-radius: var(--radius-card);
+  padding: 0;
+  background: var(--bg);
+  color: var(--label);
+  box-shadow: var(--shadow-float);
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.sheet[open] {
+  animation: sheetIn 0.32s var(--ease);
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(24px) scale(0.98);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sheet[open] {
+    animation: sheetUp 0.35s var(--ease);
+  }
+
+  @keyframes sheetUp {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+.sheetBar {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px var(--space-4);
+  background: var(--material-thick);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+  z-index: 1;
+}
+
+.sheetTitle {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sheetCancel {
+  justify-self: start;
+  color: var(--accent);
+  font-size: 17px;
+}
+
+.sheetDone {
+  justify-self: end;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sheetDone:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sheetBody {
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---------- Form fields (inset grouped) ---------- */
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  margin: 0 var(--space-4);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--secondary-label);
+}
+
+.fields {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 46px;
+  padding: 0 var(--space-4);
+}
+
+.field + .field::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-4);
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.fieldName {
+  flex: 0 0 auto;
+  font-size: 17px;
+}
+
+.input,
+.textarea,
+.select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 17px;
+  color: var(--label);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 11px 0;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--tertiary-label);
+}
+
+.inputEnd {
+  text-align: right;
+  color: var(--secondary-label);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 96px;
+  line-height: 1.35;
+}
+
+.select {
+  text-align: right;
+  text-align-last: right;
+  color: var(--secondary-label);
+  appearance: none;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  position: relative;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--label);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.chip input:checked + span {
+  background: var(--tint, var(--accent));
+  color: #fff;
+}
+
+.chip input:focus-visible + span {
+  outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline-offset: 2px;
+}
+
+.photoPicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 46px;
+  padding: 8px var(--space-4);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.photoPreview {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inlineForm {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.inlineInput {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--label);
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  outline: none;
+}

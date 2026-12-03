@@ -48,8 +48,18 @@
   font-weight: 600;
 }
 
-.section {
+.section + .section {
   margin-top: var(--space-6);
+}
+
+.tileBadge {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--secondary-label);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .sectionTitle {
