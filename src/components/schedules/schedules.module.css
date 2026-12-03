@@ -1,0 +1,279 @@
+/* Schedules: iOS-style inset grouped lists. Uses the app's design tokens
+   from globals.css, with fallbacks so the module also renders standalone. */
+
+.page {
+  max-width: 720px;
+  color: var(--label, #000);
+}
+
+.section { margin-top: var(--space-5, 24px); }
+.page > header + .section { margin-top: 0; }
+
+.sectionHeader {
+  margin: 0 16px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+}
+
+.footnote {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+}
+
+.group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface, #fff);
+  border-radius: var(--radius-md, 14px);
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator, rgba(60, 60, 67, 0.29));
+}
+
+.rowPast { opacity: 0.4; }
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowSubtitle {
+  font-size: 15px;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+}
+
+.mine { color: var(--tint, var(--accent, #007aff)); }
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--red, #ff3b30);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  vertical-align: 2px;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+  background: var(--fill, rgba(120, 120, 128, 0.12));
+}
+
+/* Buttons */
+
+.buttonTinted,
+.buttonDestructive,
+.buttonPlain {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 6px 14px;
+  transition: opacity 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buttonTinted {
+  color: var(--tint, var(--accent, #007aff));
+  background: color-mix(in srgb, var(--tint, var(--accent, #007aff)) 15%, transparent);
+}
+
+.buttonDestructive {
+  color: var(--red, #ff3b30);
+  background: color-mix(in srgb, var(--red, #ff3b30) 12%, transparent);
+}
+
+.buttonPlain {
+  color: var(--tint, var(--accent, #007aff));
+  background: transparent;
+  font-weight: 400;
+  padding: 6px 4px;
+}
+
+.buttonTinted:active,
+.buttonDestructive:active,
+.buttonPlain:active { transform: scale(0.96); opacity: 0.7; }
+
+.buttonTinted:disabled,
+.buttonDestructive:disabled,
+.buttonPlain:disabled { opacity: 0.5; cursor: default; }
+
+.buttonTinted:focus-visible,
+.buttonDestructive:focus-visible,
+.buttonPlain:focus-visible,
+.check:focus-visible,
+.checkDone:focus-visible,
+.day:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tint, var(--accent, #007aff)) 50%, transparent);
+  outline-offset: 2px;
+}
+
+.check,
+.checkDone {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.check {
+  color: transparent;
+  background: transparent;
+  border: 1.5px solid var(--separator, rgba(60, 60, 67, 0.29));
+}
+
+.check:hover { color: var(--secondary-label, rgba(60, 60, 67, 0.6)); }
+
+.checkDone {
+  color: #fff;
+  background: var(--green, #34c759);
+  border: 1.5px solid var(--green, #34c759);
+}
+
+.link {
+  color: var(--tint, var(--accent, #007aff));
+  text-decoration: none;
+  font-size: 15px;
+}
+
+/* Day picker, like the week row in Calendar */
+
+.dayStrip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 14px;
+  scrollbar-width: none;
+}
+
+.dayStrip::-webkit-scrollbar { display: none; }
+
+.day {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 52px;
+  padding: 8px 0;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--label, #000);
+  background: var(--surface, #fff);
+  transition: background 0.15s;
+}
+
+.dayName {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+  white-space: nowrap;
+}
+
+.dayNumber {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayActive { background: var(--tint, var(--accent, #007aff)); color: #fff; }
+.dayActive .dayName { color: rgba(255, 255, 255, 0.85); }
+
+/* Avatars */
+
+.avatarEmpty {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--separator, rgba(60, 60, 67, 0.29));
+}
+
+.avatarStack { display: inline-flex; align-items: center; }
+
+.avatarStack > * {
+  box-shadow: 0 0 0 2px var(--surface, #fff);
+}
+
+.avatarStack > * + * { margin-left: -8px; }
+
+.avatarMore {
+  margin-left: 4px;
+  font-size: 13px;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+  box-shadow: none;
+}
+
+/* Summary tiles */
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface, #fff);
+}
+
+.summaryLabel {
+  font-size: 13px;
+  color: var(--secondary-label, rgba(60, 60, 67, 0.6));
+}
+
+.summaryValue {
+  font-size: 22px;
+  font-weight: 600;
+}

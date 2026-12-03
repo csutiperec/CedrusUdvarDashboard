@@ -1,0 +1,95 @@
+import { createClient } from "@/lib/supabase/server";
+import { addDays, isoWeekday, localDateKey, timeToMinutes, zonedInstant } from "./time";
+import type { Amenity, AmenityId, Booking, Slot, TrashDay, TrashDuty } from "./types";
+
+const PROFILE = "profile:profiles(id, full_name, avatar_url)";
+
+export async function getCurrentUserId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  return data.user?.id ?? null;
+}
+
+export async function getAmenityDay(amenityId: AmenityId, day: string) {
+  const supabase = await createClient();
+
+  const { data: amenity, error } = await supabase
+    .from("amenities")
+    .select("*")
+    .eq("id", amenityId)
+    .single<Amenity>();
+  if (error || !amenity) throw new Error(error?.message ?? "Amenity not found");
+
+  const open = timeToMinutes(amenity.opens_at);
+  const close = timeToMinutes(amenity.closes_at);
+  const dayStart = zonedInstant(day, open);
+  const dayEnd = zonedInstant(day, close);
+
+  const { data: rows, error: bookingsError } = await supabase
+    .from("amenity_bookings")
+    .select(`id, amenity_id, user_id, starts_at, ends_at, guests, note, ${PROFILE}`)
+    .eq("amenity_id", amenityId)
+    .lt("starts_at", dayEnd.toISOString())
+    .gt("ends_at", dayStart.toISOString())
+    .order("starts_at");
+  if (bookingsError) throw new Error(bookingsError.message);
+  const bookings = (rows ?? []) as unknown as Booking[];
+
+  const now = Date.now();
+  const slots: Slot[] = [];
+  for (let m = open; m + amenity.slot_minutes <= close; m += amenity.slot_minutes) {
+    const start = zonedInstant(day, m);
+    const end = zonedInstant(day, m + amenity.slot_minutes);
+    slots.push({
+      startsAt: start.toISOString(),
+      endsAt: end.toISOString(),
+      isPast: start.getTime() < now,
+      bookings: bookings.filter(
+        (b) => new Date(b.starts_at) < end && new Date(b.ends_at) > start,
+      ),
+    });
+  }
+
+  return { amenity, slots };
+}
+
+export async function getMyUpcomingBookings(amenityId: AmenityId, userId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("amenity_bookings")
+    .select(`id, amenity_id, user_id, starts_at, ends_at, guests, note, ${PROFILE}`)
+    .eq("amenity_id", amenityId)
+    .eq("user_id", userId)
+    .gte("ends_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(10);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Booking[];
+}
+
+export async function getTrashRota(weeks = 8): Promise<TrashDay[]> {
+  const supabase = await createClient();
+  const today = localDateKey();
+  const last = addDays(today, weeks * 7 - 1);
+
+  const [{ data: days, error: daysError }, { data: duties, error: dutiesError }] = await Promise.all([
+    supabase.from("trash_collection_days").select("iso_weekday, label"),
+    supabase
+      .from("trash_duties")
+      .select(`duty_date, user_id, completed_at, ${PROFILE}`)
+      .gte("duty_date", today)
+      .lte("duty_date", last),
+  ]);
+  if (daysError) throw new Error(daysError.message);
+  if (dutiesError) throw new Error(dutiesError.message);
+
+  const labels = new Map((days ?? []).map((d) => [d.iso_weekday as number, d.label as string]));
+  const byDate = new Map(((duties ?? []) as unknown as TrashDuty[]).map((d) => [d.duty_date, d]));
+
+  const result: TrashDay[] = [];
+  for (let key = today; key <= last; key = addDays(key, 1)) {
+    const label = labels.get(isoWeekday(key));
+    if (label) result.push({ date: key, label, duty: byDate.get(key) ?? null });
+  }
+  return result;
+}
