@@ -87,3 +87,59 @@ export function FacebookIcon({ size = 20, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function TasksIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m4 6.5 1.5 1.5L8.5 5" />
+      <path d="m4 12.5 1.5 1.5 3-3" />
+      <path d="m4 18.5 1.5 1.5 3-3" />
+      <path d="M12 7h8M12 13h8M12 19h8" />
+    </svg>
+  );
+}
+
+export function TrophyIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9" />
+      <path d="M12 14v3M8.5 21h7M9.5 21l.5-4h4l.5 4" />
+    </svg>
+  );
+}
+
+export function ProblemIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4.5M12 17h.01" />
+    </svg>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <svg {...base({ strokeWidth: 2.2, ...props })}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function PinIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+
+export function CameraIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}

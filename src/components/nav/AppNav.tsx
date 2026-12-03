@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { SignOutIcon } from "@/components/ui/icons";
-import { navItems } from "./navItems";
+import { navGroups, navItems } from "./navItems";
 import styles from "./AppNav.module.css";
 
 type AppNavProps = { userName: string; avatarUrl?: string | null };
@@ -26,26 +26,33 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
           Cedrus Udvar
         </div>
 
-        <nav aria-label="Main">
-          <ul className={styles.list}>
-            {navItems.map(({ href, label, icon: Icon, tint }) => {
-              const active = isActive(pathname, href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className={`${styles.link} ${active ? styles.active : ""}`}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <span className={styles.iconTile} style={{ background: tint }}>
-                      <Icon size={18} />
-                    </span>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label="Main" className={styles.groups}>
+          {navGroups.map((group) => (
+            <div key={group}>
+              {group !== "Home" && <p className={styles.groupTitle}>{group}</p>}
+              <ul className={styles.list}>
+                {navItems
+                  .filter((item) => item.group === group)
+                  .map(({ href, label, icon: Icon, tint }) => {
+                    const active = isActive(pathname, href);
+                    return (
+                      <li key={href}>
+                        <Link
+                          href={href}
+                          className={`${styles.link} ${active ? styles.active : ""}`}
+                          aria-current={active ? "page" : undefined}
+                        >
+                          <span className={styles.iconTile} style={{ background: tint }}>
+                            <Icon size={18} />
+                          </span>
+                          {label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <div className={styles.footer}>
@@ -60,7 +67,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
       </aside>
 
       <nav className={styles.tabBar} aria-label="Main">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, short, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
@@ -69,8 +76,8 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
               className={`${styles.tab} ${active ? styles.tabActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={24} />
-              {label}
+              <Icon size={22} />
+              {short}
             </Link>
           );
         })}

@@ -28,6 +28,7 @@
   --green: #34c759;
   --red: #ff3b30;
   --indigo: #5856d6;
+  --pink: #ff2d55;
   --facebook: #1877f2;
 
   /* Shape and depth */
@@ -80,6 +81,7 @@
     --green: #30d158;
     --red: #ff453a;
     --indigo: #5e5ce6;
+    --pink: #ff375f;
 
     --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.06);
     --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.5);
