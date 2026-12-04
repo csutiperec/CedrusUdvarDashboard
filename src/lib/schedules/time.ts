@@ -80,3 +80,42 @@ export function relativeDay(key: string): string {
   if (key === addDays(today, 1)) return "Tomorrow";
   return formatDay(key, { weekday: "short", day: "numeric", month: "short" });
 }
+
+/* ---------- Calendar helpers ---------- */
+
+export type CalendarView = "day" | "week" | "month" | "list";
+
+/** Monday of the week that contains `key`. */
+export function startOfWeek(key: string): string {
+  return addDays(key, 1 - isoWeekday(key));
+}
+
+export function startOfMonth(key: string): string {
+  return `${key.slice(0, 7)}-01`;
+}
+
+/** Move by whole months, clamping the day (31 Jan + 1 month = 28/29 Feb). */
+export function addMonths(key: string, months: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  first.setUTCDate(Math.min(d, lastDay));
+  return first.toISOString().slice(0, 10);
+}
+
+/** The 42 day keys (6 weeks, Monday first) a month grid shows for `key`'s month. */
+export function monthGrid(key: string): string[] {
+  const start = startOfWeek(startOfMonth(key));
+  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+}
+
+export function weekDays(key: string): string[] {
+  const start = startOfWeek(key);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/** Minutes after local midnight of an instant, in the building's time zone. */
+export function localMinutes(date: Date | string): number {
+  const [h, m] = formatTime(date).split(":").map(Number);
+  return h * 60 + m;
+}
