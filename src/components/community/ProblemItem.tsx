@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useOptimistic, useState } from "react";
 import { PinIcon } from "@/components/ui/icons";
 import { problemAction } from "@/lib/community/actions";
 import { timeAgo } from "@/lib/community/format";
 import {
   PROBLEM_CATEGORIES,
   displayName,
+  type ActionState,
   type ProblemReport,
   type ProblemStatus,
 } from "@/lib/community/types";
@@ -21,8 +22,32 @@ const STATUS: Record<ProblemStatus, { label: string; tint: string }> = {
 
 const tint = (t: string) => ({ "--tint": t }) as React.CSSProperties;
 
+/** What the report will look like once the server accepts the action, or null if it goes away. */
+function predict(problem: ProblemReport, intent: string, form: FormData): ProblemReport | null {
+  switch (intent) {
+    case "vote":
+      return problem.voted ? problem : { ...problem, voted: true, votes: problem.votes + 1 };
+    case "unvote":
+      return problem.voted ? { ...problem, voted: false, votes: problem.votes - 1 } : problem;
+    case "delete":
+      return null;
+    case "open":
+    case "in_progress":
+      return { ...problem, status: intent, resolved_at: null };
+    case "resolved":
+      return {
+        ...problem,
+        status: "resolved",
+        resolved_at: new Date().toISOString(),
+        resolution_note: (form.get("note") as string) || problem.resolution_note,
+      };
+    default:
+      return problem;
+  }
+}
+
 export function ProblemItem({
-  problem,
+  problem: serverProblem,
   viewerId,
   isAdmin,
 }: {
@@ -30,8 +55,17 @@ export function ProblemItem({
   viewerId: string;
   isAdmin: boolean;
 }) {
-  const [state, action, pending] = useActionState(problemAction, null);
+  // Votes and status changes show at once; React rolls back if the server refuses.
+  const [problem, setProblem] = useOptimistic<ProblemReport | null>(serverProblem);
+  const [state, action, pending] = useActionState(async (prev: ActionState, form: FormData) => {
+    const intent = String(form.get("intent"));
+    setProblem(predict(serverProblem, intent, form));
+    if (intent === "resolved") setResolving(false);
+    return problemAction(prev, form);
+  }, null);
   const [resolving, setResolving] = useState(false);
+
+  if (!problem) return null;
   const category =
     PROBLEM_CATEGORIES.find((c) => c.id === problem.category) ?? PROBLEM_CATEGORIES[4];
   const mine = problem.reported_by === viewerId;
@@ -161,7 +195,7 @@ export function ProblemItem({
           )}
         </form>
 
-        {state?.error && (
+        {!pending && state?.error && (
           <span className={styles.error} role="alert">
             {state.error}
           </span>

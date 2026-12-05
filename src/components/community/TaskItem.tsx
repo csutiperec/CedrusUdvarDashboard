@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useOptimistic, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { taskAction } from "@/lib/community/actions";
 import { shortDate, timeAgo } from "@/lib/community/format";
-import { displayName, type CommunityTask } from "@/lib/community/types";
+import { displayName, type ActionState, type CommunityTask } from "@/lib/community/types";
 import styles from "./community.module.css";
 
 type Props = {
@@ -44,9 +44,38 @@ function IntentButton({
   );
 }
 
-export function TaskItem({ task, viewerId, isAdmin, today }: Props) {
-  const [state, action, pending] = useActionState(taskAction, null);
+/** What the task will look like once the server accepts the action, or null if it goes away. */
+function predict(task: CommunityTask, intent: string, viewerId: string, form: FormData): CommunityTask | null {
+  const now = new Date().toISOString();
+  switch (intent) {
+    case "claim":
+      return { ...task, status: "claimed", claimed_by: viewerId, claimed_at: now };
+    case "release":
+      return { ...task, status: "open", claimed_by: null, claimed_at: null, claimer: null };
+    case "submit":
+      return { ...task, status: "submitted", submitted_at: now, completion_note: (form.get("note") as string) || null };
+    case "approve":
+      return { ...task, status: "done", verified_at: now };
+    case "reject":
+      return { ...task, status: "claimed", submitted_at: null };
+    case "cancel":
+      return null;
+    default:
+      return task;
+  }
+}
+
+export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) {
+  // Update the row the moment a button is tapped instead of waiting for the
+  // server round trip. If the server refuses, React rolls it back and the error shows.
+  const [task, setTask] = useOptimistic<CommunityTask | null>(serverTask);
+  const [state, action, pending] = useActionState(async (prev: ActionState, form: FormData) => {
+    setTask(predict(serverTask, String(form.get("intent")), viewerId, form));
+    return taskAction(prev, form);
+  }, null);
   const [finishing, setFinishing] = useState(false);
+
+  if (!task) return null;
 
   const minePosted = task.created_by === viewerId;
   const mineClaimed = task.claimed_by === viewerId;
@@ -203,7 +232,7 @@ export function TaskItem({ task, viewerId, isAdmin, today }: Props) {
           )}
         </form>
 
-        {state?.error && (
+        {!pending && state?.error && (
           <span className={styles.error} role="alert">
             {state.error}
           </span>

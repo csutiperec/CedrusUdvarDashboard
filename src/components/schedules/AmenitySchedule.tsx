@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getAmenityDay, getCurrentUserId, getMyUpcomingBookings } from "@/lib/schedules/data";
+import { getAmenityDay, getCurrentPerson, getMyUpcomingBookings } from "@/lib/schedules/data";
+import { PendingContent, PendingScope } from "@/components/ui/PendingScope";
 import { formatTime, isDateKey, localDateKey, relativeDay, addDays } from "@/lib/schedules/time";
 import type { AmenityId } from "@/lib/schedules/types";
 import { DayStrip } from "./DayStrip";
@@ -17,11 +18,11 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
   const today = localDateKey();
   const day = isDateKey(date) && date >= today && date <= addDays(today, 13) ? date : today;
 
-  const userIdPromise = getCurrentUserId();
-  const [userId, { amenity, slots }, mine] = await Promise.all([
-    userIdPromise,
+  const mePromise = getCurrentPerson();
+  const [me, { amenity, slots }, mine] = await Promise.all([
+    mePromise,
     getAmenityDay(amenityId, day),
-    userIdPromise.then((id) => (id ? getMyUpcomingBookings(amenityId, id) : [])),
+    mePromise.then((p) => (p ? getMyUpcomingBookings(amenityId, p.id) : [])),
   ]);
 
   const rules = [
@@ -57,7 +58,9 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
       )}
 
       <section className={styles.section}>
+        <PendingScope>
         <DayStrip basePath={`/${amenityId}`} selected={day} />
+        <PendingContent>
         <h2 className={styles.sectionHeader}>{relativeDay(day)}</h2>
         <ul className={styles.group}>
           {slots.map((slot) => (
@@ -66,13 +69,15 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
               amenityId={amenityId}
               capacity={amenity.capacity}
               slot={slot}
-              currentUserId={userId}
+              me={me}
             />
           ))}
         </ul>
         {slots.every((s) => s.isPast) && (
           <p className={styles.footnote}>{amenity.name} is closed for today. Pick another day above.</p>
         )}
+        </PendingContent>
+        </PendingScope>
       </section>
     </div>
   );

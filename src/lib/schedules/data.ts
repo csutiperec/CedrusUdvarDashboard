@@ -1,12 +1,18 @@
 import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isoWeekday, localDateKey, timeToMinutes, zonedInstant } from "./time";
-import type { Amenity, AmenityId, Booking, Slot, TrashDay, TrashDuty } from "./types";
+import type { Amenity, AmenityId, Booking, Person, Slot, TrashDay, TrashDuty } from "./types";
 
 const PROFILE = "profile:profiles(id, full_name, avatar_url)";
 
 export async function getCurrentUserId(): Promise<string | null> {
   return (await getUser())?.id ?? null;
+}
+
+/** The signed-in resident as a Person, so the UI can show them on a row before the server confirms. */
+export async function getCurrentPerson(): Promise<Person | null> {
+  const user = await getUser();
+  return user ? { id: user.id, full_name: user.name, avatar_url: user.avatarUrl } : null;
 }
 
 export async function getAmenityDay(amenityId: AmenityId, day: string) {

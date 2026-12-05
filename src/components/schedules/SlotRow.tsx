@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useOptimistic } from "react";
 import { bookSlot, cancelBooking } from "@/lib/schedules/actions";
 import { formatTime } from "@/lib/schedules/time";
-import type { AmenityId, Slot } from "@/lib/schedules/types";
+import type { ActionState, AmenityId, Booking, Person, Slot } from "@/lib/schedules/types";
 import { AvatarStack, displayName } from "./Avatar";
 import styles from "./schedules.module.css";
 
@@ -11,22 +11,46 @@ interface Props {
   amenityId: AmenityId;
   capacity: number;
   slot: Slot;
-  currentUserId: string | null;
+  me: Person | null;
 }
 
-export function SlotRow({ amenityId, capacity, slot, currentUserId }: Props) {
-  const [bookState, book, booking] = useActionState(bookSlot, null);
-  const [cancelState, cancel, cancelling] = useActionState(cancelBooking, null);
+export function SlotRow({ amenityId, capacity, slot, me }: Props) {
+  // Show the booking (or its removal) the moment the button is tapped. If the
+  // server refuses, React drops the optimistic value and the error shows.
+  const [bookings, setBookings] = useOptimistic(slot.bookings);
 
-  const mine = slot.bookings.find((b) => b.user_id === currentUserId);
-  const taken = slot.bookings.length;
+  const [bookState, book, booking] = useActionState(async (prev: ActionState, form: FormData) => {
+    if (me) {
+      const optimistic: Booking = {
+        id: "pending",
+        amenity_id: amenityId,
+        user_id: me.id,
+        starts_at: slot.startsAt,
+        ends_at: slot.endsAt,
+        guests: 0,
+        note: null,
+        profile: me,
+      };
+      setBookings([...slot.bookings, optimistic]);
+    }
+    return bookSlot(prev, form);
+  }, null);
+
+  const [cancelState, cancel, cancelling] = useActionState(async (prev: ActionState, form: FormData) => {
+    setBookings(slot.bookings.filter((b) => b.user_id !== me?.id));
+    return cancelBooking(prev, form);
+  }, null);
+
+  const saving = booking || cancelling;
+  const mine = bookings.find((b) => b.user_id === me?.id);
+  const taken = bookings.length;
   const left = Math.max(0, capacity - taken);
   const full = left === 0;
-  const error = bookState?.error ?? cancelState?.error;
+  const error = saving ? undefined : (bookState?.error ?? cancelState?.error);
 
   let status: string;
   if (capacity === 1) {
-    status = taken ? (mine ? "Booked by you" : `Booked by ${displayName(slot.bookings[0].profile)}`) : "Available";
+    status = taken ? (mine ? "Booked by you" : `Booked by ${displayName(bookings[0].profile)}`) : "Available";
   } else if (full) {
     status = "Full";
   } else {
@@ -45,14 +69,14 @@ export function SlotRow({ amenityId, capacity, slot, currentUserId }: Props) {
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>
 
-      {taken > 0 && capacity > 1 && <AvatarStack people={slot.bookings.map((b) => b.profile)} />}
+      {taken > 0 && capacity > 1 && <AvatarStack people={bookings.map((b) => b.profile)} />}
 
       {slot.isPast ? null : mine ? (
         <form action={cancel}>
           <input type="hidden" name="bookingId" value={mine.id} />
           <input type="hidden" name="amenityId" value={amenityId} />
-          <button className={styles.buttonDestructive} disabled={cancelling}>
-            {cancelling ? "Cancelling…" : "Cancel"}
+          <button className={styles.buttonDestructive} disabled={saving}>
+            Cancel
           </button>
         </form>
       ) : full ? null : (
@@ -60,8 +84,8 @@ export function SlotRow({ amenityId, capacity, slot, currentUserId }: Props) {
           <input type="hidden" name="amenityId" value={amenityId} />
           <input type="hidden" name="startsAt" value={slot.startsAt} />
           <input type="hidden" name="endsAt" value={slot.endsAt} />
-          <button className={styles.buttonTinted} disabled={booking}>
-            {booking ? "Booking…" : "Book"}
+          <button className={styles.buttonTinted} disabled={saving}>
+            Book
           </button>
         </form>
       )}

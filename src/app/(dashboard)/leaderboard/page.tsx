@@ -1,3 +1,4 @@
+import { PendingContent, PendingScope } from "@/components/ui/PendingScope";
 import type { Metadata } from "next";
 import { Segmented } from "@/components/community/Segmented";
 import styles from "@/components/community/community.module.css";
@@ -53,6 +54,7 @@ export default async function LeaderboardPage({
         }
       />
 
+      <PendingScope>
       <Segmented
         label="Period"
         value={period}
@@ -62,6 +64,7 @@ export default async function LeaderboardPage({
         ]}
       />
 
+      <PendingContent>
       {rows.length === 0 ? (
         <div className={`${styles.group} ${styles.empty}`}>
           <p className={styles.emptyTitle}>No points yet{period === "month" ? " this month" : ""}</p>
@@ -129,6 +132,8 @@ export default async function LeaderboardPage({
       {!me && rows.length > 0 && (
         <p className={styles.footnote}>You&apos;re not on the board yet. Finish a task to join.</p>
       )}
+      </PendingContent>
+      </PendingScope>
     </div>
   );
 }

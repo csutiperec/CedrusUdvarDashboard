@@ -1,3 +1,4 @@
+import { PendingContent, PendingScope } from "@/components/ui/PendingScope";
 import type { Metadata } from "next";
 import { ProblemItem } from "@/components/community/ProblemItem";
 import { ReportProblemButton } from "@/components/community/ReportProblemButton";
@@ -29,6 +30,7 @@ export default async function ProblemsPage({
         actions={<ReportProblemButton userId={user.id} />}
       />
 
+      <PendingScope>
       <Segmented
         label="Show"
         value={show}
@@ -38,6 +40,7 @@ export default async function ProblemsPage({
         ]}
       />
 
+      <PendingContent>
       {problems.length ? (
         <ul className={styles.group}>
           {problems.map((p) => (
@@ -52,6 +55,8 @@ export default async function ProblemsPage({
           <p>{show === "resolved" ? "Fixed problems show up here." : "No open problems right now."}</p>
         </div>
       )}
+      </PendingContent>
+      </PendingScope>
     </div>
   );
 }

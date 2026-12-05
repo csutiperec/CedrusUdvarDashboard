@@ -1,0 +1,14 @@
+.scope {
+  display: contents;
+}
+
+.content {
+  transition: opacity 0.2s var(--ease);
+}
+
+/* Small delay so quick loads never flicker. */
+.scope[data-pending] .content {
+  opacity: 0.55;
+  transition-delay: 0.1s;
+  pointer-events: none;
+}
