@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getAmenityDay, getCurrentUserId, getMyUpcomingBookings } from "@/lib/schedules/data";
 import { formatTime, isDateKey, localDateKey, relativeDay, addDays } from "@/lib/schedules/time";
 import type { AmenityId } from "@/lib/schedules/types";
@@ -16,10 +17,11 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
   const today = localDateKey();
   const day = isDateKey(date) && date >= today && date <= addDays(today, 13) ? date : today;
 
-  const userId = await getCurrentUserId();
-  const [{ amenity, slots }, mine] = await Promise.all([
+  const userIdPromise = getCurrentUserId();
+  const [userId, { amenity, slots }, mine] = await Promise.all([
+    userIdPromise,
     getAmenityDay(amenityId, day),
-    userId ? getMyUpcomingBookings(amenityId, userId) : Promise.resolve([]),
+    userIdPromise.then((id) => (id ? getMyUpcomingBookings(amenityId, id) : [])),
   ]);
 
   const rules = [
@@ -45,9 +47,9 @@ export async function AmenitySchedule({ amenityId, date }: { amenityId: AmenityI
                     {formatTime(b.starts_at)} – {formatTime(b.ends_at)}
                   </span>
                 </div>
-                <a className={styles.link} href={`/${amenityId}?date=${localDateKey(new Date(b.starts_at))}`}>
+                <Link className={styles.link} href={`/${amenityId}?date=${localDateKey(new Date(b.starts_at))}`}>
                   View
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

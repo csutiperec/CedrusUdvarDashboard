@@ -1,3 +1,4 @@
+import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isoWeekday, localDateKey, timeToMinutes, zonedInstant } from "./time";
 import type { Amenity, AmenityId, Booking, Slot, TrashDay, TrashDuty } from "./types";
@@ -5,34 +6,29 @@ import type { Amenity, AmenityId, Booking, Slot, TrashDay, TrashDuty } from "./t
 const PROFILE = "profile:profiles(id, full_name, avatar_url)";
 
 export async function getCurrentUserId(): Promise<string | null> {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  return (await getUser())?.id ?? null;
 }
 
 export async function getAmenityDay(amenityId: AmenityId, day: string) {
   const supabase = await createClient();
 
-  const { data: amenity, error } = await supabase
-    .from("amenities")
-    .select("*")
-    .eq("id", amenityId)
-    .single<Amenity>();
+  // Fetch the amenity and the whole local day's bookings at the same time,
+  // rather than waiting for opening hours before asking for bookings.
+  const [{ data: amenity, error }, { data: rows, error: bookingsError }] = await Promise.all([
+    supabase.from("amenities").select("*").eq("id", amenityId).single<Amenity>(),
+    supabase
+      .from("amenity_bookings")
+      .select(`id, amenity_id, user_id, starts_at, ends_at, guests, note, ${PROFILE}`)
+      .eq("amenity_id", amenityId)
+      .lt("starts_at", zonedInstant(addDays(day, 1), 0).toISOString())
+      .gt("ends_at", zonedInstant(day, 0).toISOString())
+      .order("starts_at"),
+  ]);
   if (error || !amenity) throw new Error(error?.message ?? "Amenity not found");
+  if (bookingsError) throw new Error(bookingsError.message);
 
   const open = timeToMinutes(amenity.opens_at);
   const close = timeToMinutes(amenity.closes_at);
-  const dayStart = zonedInstant(day, open);
-  const dayEnd = zonedInstant(day, close);
-
-  const { data: rows, error: bookingsError } = await supabase
-    .from("amenity_bookings")
-    .select(`id, amenity_id, user_id, starts_at, ends_at, guests, note, ${PROFILE}`)
-    .eq("amenity_id", amenityId)
-    .lt("starts_at", dayEnd.toISOString())
-    .gt("ends_at", dayStart.toISOString())
-    .order("starts_at");
-  if (bookingsError) throw new Error(bookingsError.message);
   const bookings = (rows ?? []) as unknown as Booking[];
 
   const now = Date.now();

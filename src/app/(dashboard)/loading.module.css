@@ -1,0 +1,85 @@
+.page {
+  animation: appear 0.2s var(--ease) 0.08s both;
+}
+
+.block {
+  background: var(--fill);
+  border-radius: 8px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.title {
+  width: 220px;
+  max-width: 60%;
+  height: 34px;
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  width: 340px;
+  max-width: 85%;
+  height: 17px;
+  margin-bottom: var(--space-5);
+}
+
+.group {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  min-height: 60px;
+}
+
+.row + .row {
+  border-top: 0.5px solid var(--separator);
+}
+
+.rowText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.line {
+  width: 40%;
+  height: 15px;
+}
+
+.lineShort {
+  width: 25%;
+  height: 13px;
+}
+
+.pill {
+  width: 64px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Short delay so a fast page never flashes the skeleton. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .page {
+    animation: none;
+  }
+}
