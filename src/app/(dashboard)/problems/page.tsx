@@ -5,6 +5,7 @@ import { ReportProblemButton } from "@/components/community/ReportProblemButton"
 import { Segmented } from "@/components/community/Segmented";
 import styles from "@/components/community/community.module.css";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getIsAdmin, getProblems } from "@/lib/community/data";
 
@@ -24,6 +25,7 @@ export default async function ProblemsPage({
 
   return (
     <div className={styles.page}>
+      <CommunitySwitcher />
       <PageHeader
         title="Problems"
         subtitle="Something broken, dirty or unsafe? Let everyone know."

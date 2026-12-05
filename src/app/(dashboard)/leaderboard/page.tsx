@@ -4,6 +4,7 @@ import { Segmented } from "@/components/community/Segmented";
 import styles from "@/components/community/community.module.css";
 import { Avatar } from "@/components/ui/Avatar";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getLeaderboard } from "@/lib/community/data";
 import { monthName } from "@/lib/community/format";
@@ -45,6 +46,7 @@ export default async function LeaderboardPage({
 
   return (
     <div className={styles.page}>
+      <CommunitySwitcher />
       <PageHeader
         title="Leaderboard"
         subtitle={

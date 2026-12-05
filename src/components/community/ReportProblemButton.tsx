@@ -52,7 +52,6 @@ export function ReportProblemButton({ userId }: { userId: string }) {
       <button
         type="button"
         className={styles.buttonFilled}
-        style={{ "--tint": "var(--red)" } as React.CSSProperties}
         onClick={() => setOpen(true)}
       >
         <PlusIcon size={16} /> Report

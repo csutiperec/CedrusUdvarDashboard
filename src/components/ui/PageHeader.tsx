@@ -17,7 +17,7 @@ export function PageHeader({ title, eyebrow, subtitle, actions }: PageHeaderProp
         <h1 className={styles.title}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
-      {actions}
+      {actions && <div className={styles.actions}>{actions}</div>}
     </header>
   );
 }

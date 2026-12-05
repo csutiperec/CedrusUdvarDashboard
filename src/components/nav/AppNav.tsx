@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { useOptimisticLink } from "@/components/ui/useOptimisticLink";
 import { SignOutIcon } from "@/components/ui/icons";
-import { navGroups, navItems } from "./navItems";
+import { navGroups, navItems, tabItems } from "./navItems";
 import styles from "./AppNav.module.css";
 
 type AppNavProps = { userName: string; avatarUrl?: string | null };
@@ -14,18 +14,28 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+/**
+ * Navigation in the Liquid Glass layer: a floating sidebar on iPad/Mac widths
+ * and a floating tab bar on phones. Both sit above the content, never in it.
+ */
 export function AppNav({ userName, avatarUrl }: AppNavProps) {
-  // Highlight the tapped tab straight away, not when the next page arrives.
+  // Highlight the tapped item straight away, not when the next page arrives.
   const { current: pathname, onClick } = useOptimisticLink(usePathname(), { scroll: true });
 
   return (
     <>
-      <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <span className={styles.brandMark} aria-hidden>
-            C
-          </span>
-          Cedrus Udvar
+      <aside className={`${styles.sidebar} glass`}>
+        <div className={styles.account}>
+          <Avatar name={userName} src={avatarUrl} size={36} />
+          <div className={styles.accountText}>
+            <span className={styles.userName}>{userName}</span>
+            <span className={styles.place}>Cedrus Udvar</span>
+          </div>
+          <form action="/auth/signout" method="post">
+            <button className={styles.signOut} type="submit" aria-label="Sign out" title="Sign out">
+              <SignOutIcon size={17} />
+            </button>
+          </form>
         </div>
 
         <nav aria-label="Main" className={styles.groups}>
@@ -35,7 +45,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
               <ul className={styles.list}>
                 {navItems
                   .filter((item) => item.group === group)
-                  .map(({ href, label, icon: Icon, tint }) => {
+                  .map(({ href, label, icon: Icon }) => {
                     const active = isActive(pathname, href);
                     return (
                       <li key={href}>
@@ -45,9 +55,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
                           className={`${styles.link} ${active ? styles.active : ""}`}
                           aria-current={active ? "page" : undefined}
                         >
-                          <span className={styles.iconTile} style={{ background: tint }}>
-                            <Icon size={18} />
-                          </span>
+                          <Icon size={20} className={styles.linkIcon} />
                           {label}
                         </Link>
                       </li>
@@ -57,21 +65,11 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
             </div>
           ))}
         </nav>
-
-        <div className={styles.footer}>
-          <Avatar name={userName} src={avatarUrl} size={32} />
-          <span className={styles.userName}>{userName}</span>
-          <form action="/auth/signout" method="post">
-            <button className={styles.signOut} type="submit" aria-label="Sign out" title="Sign out">
-              <SignOutIcon size={18} />
-            </button>
-          </form>
-        </div>
       </aside>
 
-      <nav className={styles.tabBar} aria-label="Main">
-        {navItems.map(({ href, short, icon: Icon }) => {
-          const active = isActive(pathname, href);
+      <nav className={`${styles.tabBar} glass`} aria-label="Main">
+        {tabItems.map(({ href, label, icon: Icon, match }) => {
+          const active = match.some((m) => isActive(pathname, m));
           return (
             <Link
               key={href}
@@ -80,8 +78,8 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
               className={`${styles.tab} ${active ? styles.tabActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={22} />
-              {short}
+              <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
+              <span className={styles.tabLabel}>{label}</span>
             </Link>
           );
         })}

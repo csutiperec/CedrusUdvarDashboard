@@ -25,7 +25,6 @@ export function NewTaskButton({ today }: { today: string }) {
       <button
         type="button"
         className={styles.buttonFilled}
-        style={{ "--tint": "var(--indigo)" } as React.CSSProperties}
         onClick={() => setOpen(true)}
       >
         <PlusIcon size={16} /> New task
@@ -72,7 +71,6 @@ export function NewTaskButton({ today }: { today: string }) {
             className={styles.chips}
             role="radiogroup"
             aria-labelledby="points-label"
-            style={{ "--tint": "var(--indigo)" } as React.CSSProperties}
           >
             {POINT_OPTIONS.map((p) => (
               <label key={p} className={styles.chip}>

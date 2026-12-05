@@ -143,3 +143,14 @@ export function CameraIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function CommunityIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M17.5 14.5a5 5 0 0 1 4 5" />
+    </svg>
+  );
+}

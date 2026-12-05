@@ -1,116 +1,48 @@
-/* ---------- Sidebar (tablet / desktop) ---------- */
+/* ---------- Sidebar (iPad / Mac widths) ----------
+   Floats in the Liquid Glass layer, inset from the window edges. Icons use the
+   accent colour; the selected row gets a neutral fill, as in iPadOS and macOS. */
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--sidebar-width);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-3);
-  background: var(--material);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-right: 0.5px solid var(--separator);
-  z-index: 10;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-3);
-  font-family: var(--font-rounded);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.brandMark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #34c759, #0a7d3b);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-}
-
-.groups {
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
+  width: calc(var(--sidebar-width) - 20px);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  overflow-y: auto;
+  padding: 14px 10px;
+  border-radius: 28px;
+  background: var(--glass-strong);  /* larger glass elements are more opaque */
+  z-index: 10;
 }
 
-.groupTitle {
-  padding: 0 var(--space-3) var(--space-1);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--secondary-label);
+/* Account sits at the top: the HIG warns against critical actions at a sidebar's bottom. */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 2px 6px;
 }
 
-.list {
-  list-style: none;
+.accountText {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 8px var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 500;
-  transition: background 0.15s var(--ease);
-}
-
-.link:hover {
-  background: var(--fill);
-}
-
-.active,
-.active:hover {
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.iconTile {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
-.active .iconTile {
-  background: rgba(255, 255, 255, 0.22) !important;
-}
-
-.footer {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--fill);
 }
 
 .userName {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
+  font: var(--text-headline);
+  font-size: 15px;
+  line-height: 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.place {
+  font: var(--text-footnote);
+  color: var(--secondary-label);
 }
 
 .signOut {
@@ -124,11 +56,60 @@
 }
 
 .signOut:hover {
-  background: var(--fill-strong);
-  color: var(--red);
+  background: var(--fill);
+  color: var(--label);
 }
 
-/* ---------- Tab bar (phone) ---------- */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+}
+
+.groupTitle {
+  padding: 0 12px 4px;
+  font: var(--text-footnote);
+  font-weight: 600;
+  color: var(--secondary-label);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;   /* concentric with the 28px panel and its padding */
+  font: var(--text-body);
+  font-size: 15px;
+  transition: background 0.15s var(--ease);
+}
+
+.linkIcon {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.link:hover {
+  background: var(--fill);
+}
+
+.active,
+.active:hover {
+  background: var(--fill-strong);
+  font-weight: 600;
+}
+
+/* ---------- Tab bar (phone) ----------
+   A floating capsule above the content, five tabs, labels under icons. */
 .tabBar {
   display: none;
 }
@@ -141,13 +122,13 @@
   .tabBar {
     display: flex;
     position: fixed;
-    inset: auto 0 0 0;
-    justify-content: space-around;
-    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
-    background: var(--material-thick);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-top: 0.5px solid var(--separator);
+    left: 12px;
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 4px;
+    border-radius: var(--radius-pill);
     z-index: 10;
   }
 
@@ -156,16 +137,30 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    gap: 1px;
     min-width: 0;
+    height: 54px;
+    border-radius: var(--radius-pill);
+    color: var(--label);
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .tabLabel {
     font-size: 10px;
+    line-height: 12px;
     font-weight: 500;
-    white-space: nowrap;
     letter-spacing: 0;
-    color: var(--secondary-label);
+    white-space: nowrap;
   }
 
   .tabActive {
     color: var(--accent);
+    background: var(--fill);
+  }
+
+  .tabActive .tabLabel {
+    font-weight: 600;
   }
 }

@@ -1,7 +1,7 @@
 .main {
   margin-left: var(--sidebar-width);
   min-height: 100vh;
-  padding: var(--space-7) var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-7);
 }
 
 .content {
@@ -12,6 +12,6 @@
 @media (max-width: 760px) {
   .main {
     margin-left: 0;
-    padding: var(--space-5) var(--space-4) calc(96px + env(safe-area-inset-bottom));
+    padding: var(--space-4) var(--space-4) calc(104px + env(safe-area-inset-bottom));
   }
 }

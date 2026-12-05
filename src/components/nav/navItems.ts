@@ -1,4 +1,5 @@
 import {
+  CommunityIcon,
   GrillIcon,
   HomeIcon,
   PoolIcon,
@@ -10,15 +11,34 @@ import {
 
 export type NavGroup = "Home" | "Schedules" | "Community";
 
-/** `short` is the label used in the phone tab bar, where space is tight. */
+/**
+ * Sidebar destinations (iPad / Mac width). `tint` is the fixed colour used for
+ * the Settings-style icon tiles on the Overview list; the sidebar itself keeps
+ * icons in the accent colour, as the HIG recommends.
+ */
 export const navItems = [
-  { href: "/", label: "Overview", short: "Home", group: "Home", icon: HomeIcon, tint: "var(--accent)" },
-  { href: "/pool", label: "Pool", short: "Pool", group: "Schedules", icon: PoolIcon, tint: "var(--teal)" },
-  { href: "/grill", label: "Grill", short: "Grill", group: "Schedules", icon: GrillIcon, tint: "var(--orange)" },
-  { href: "/trash", label: "Trash", short: "Trash", group: "Schedules", icon: TrashIcon, tint: "var(--green)" },
-  { href: "/tasks", label: "Tasks", short: "Tasks", group: "Community", icon: TasksIcon, tint: "var(--indigo)" },
-  { href: "/leaderboard", label: "Leaderboard", short: "Ranks", group: "Community", icon: TrophyIcon, tint: "var(--pink)" },
-  { href: "/problems", label: "Problems", short: "Problems", group: "Community", icon: ProblemIcon, tint: "var(--red)" },
+  { href: "/", label: "Overview", group: "Home", icon: HomeIcon, tint: "var(--blue)" },
+  { href: "/pool", label: "Pool", group: "Schedules", icon: PoolIcon, tint: "var(--cyan)" },
+  { href: "/grill", label: "Grill", group: "Schedules", icon: GrillIcon, tint: "var(--orange)" },
+  { href: "/trash", label: "Trash", group: "Schedules", icon: TrashIcon, tint: "var(--green)" },
+  { href: "/tasks", label: "Tasks", group: "Community", icon: TasksIcon, tint: "var(--indigo)" },
+  { href: "/leaderboard", label: "Leaderboard", group: "Community", icon: TrophyIcon, tint: "var(--yellow)" },
+  { href: "/problems", label: "Problems", group: "Community", icon: ProblemIcon, tint: "var(--red)" },
 ] as const satisfies ReadonlyArray<{ group: NavGroup } & Record<string, unknown>>;
 
 export const navGroups: NavGroup[] = ["Home", "Schedules", "Community"];
+
+/** The community pages, switched with a segmented control on phones. */
+export const communityPages = ["/tasks", "/leaderboard", "/problems"] as const;
+
+/**
+ * Phone tab bar: five tabs at most (the HIG asks to avoid a More tab),
+ * single-word labels. Community covers tasks, leaderboard and problems.
+ */
+export const tabItems = [
+  { href: "/", label: "Home", icon: HomeIcon, match: ["/"] },
+  { href: "/pool", label: "Pool", icon: PoolIcon, match: ["/pool"] },
+  { href: "/grill", label: "Grill", icon: GrillIcon, match: ["/grill"] },
+  { href: "/trash", label: "Trash", icon: TrashIcon, match: ["/trash"] },
+  { href: "/tasks", label: "Community", icon: CommunityIcon, match: communityPages },
+] as const;

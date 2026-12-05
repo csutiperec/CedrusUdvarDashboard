@@ -1,4 +1,5 @@
 .page {
+  max-width: 760px;
   animation: appear 0.2s var(--ease) 0.08s both;
 }
 
@@ -24,8 +25,7 @@
 
 .group {
   background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-group);
   overflow: hidden;
 }
 

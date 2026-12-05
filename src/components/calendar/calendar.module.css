@@ -20,10 +20,9 @@
 
 .title {
   margin: 0;
-  font-size: 28px;
+  font: var(--text-title1);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.014em;
 }
 
 .title strong { font-weight: 700; }
@@ -31,7 +30,7 @@
 .titleSub {
   display: block;
   margin-top: 2px;
-  font-size: 15px;
+  font: var(--text-subhead);
   letter-spacing: 0;
   color: var(--secondary-label);
 }
@@ -42,19 +41,22 @@
   gap: var(--space-3);
 }
 
+/* Capsule segmented control and stepper, as in iOS 26 / macOS 26. */
 .segmented {
   display: flex;
-  padding: 2px;
-  border-radius: 9px;
+  padding: 3px;
+  border-radius: 999px;
   background: var(--fill);
 }
 
 .segment {
-  min-width: 64px;
-  text-align: center;
-  padding: 5px 12px;
-  border-radius: 7px;
-  font-size: 13px;
+  min-width: 68px;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--label);
   text-decoration: none;
@@ -64,45 +66,45 @@
 .segmentActive {
   background: var(--surface-elevated);
   font-weight: 600;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 
 .stepper {
   display: flex;
   align-items: center;
-  border-radius: 9px;
+  border-radius: 999px;
   background: var(--fill);
-  padding: 2px;
+  padding: 3px;
 }
 
 .stepButton,
 .todayButton {
   display: grid;
   place-items: center;
-  height: 28px;
-  border-radius: 7px;
+  height: 30px;
+  border-radius: 999px;
   color: var(--label);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   transition: background 0.15s;
 }
 
-.stepButton { width: 30px; }
-.todayButton { padding: 0 12px; }
+.stepButton { width: 32px; }
+.todayButton { padding: 0 14px; }
 .stepButton:hover,
 .todayButton:hover { background: var(--fill-strong); }
 
 .hint {
   margin: var(--space-3) var(--space-4) 0;
-  font-size: 13px;
+  font: var(--text-footnote);
   color: var(--secondary-label);
 }
 
 .empty {
   margin: 0;
   padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-group);
   background: var(--surface);
   color: var(--secondary-label);
   text-align: center;
@@ -120,9 +122,8 @@
 /* ---------- Month ---------- */
 
 .month {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-group);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -267,9 +268,8 @@
 /* ---------- Week ---------- */
 
 .week {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-group);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
   overflow-x: auto;
 }
 
@@ -423,9 +423,8 @@
 
 .mini {
   padding: var(--space-3) var(--space-3) var(--space-2);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-group);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
 
 .miniHeader {

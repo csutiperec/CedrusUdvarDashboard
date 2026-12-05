@@ -3,28 +3,40 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin: var(--space-2) 0 var(--space-5);
 }
 
 .eyebrow {
-  font-size: 13px;
+  font: var(--text-footnote);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--secondary-label);
-  margin-bottom: 2px;
 }
 
-/* iOS "Large Title" */
+/* iOS Large Title */
 .title {
-  font-size: 34px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font: var(--text-large-title);
+  letter-spacing: -0.012em;
 }
 
 .subtitle {
-  margin-top: var(--space-1);
+  margin-top: 2px;
+  font: var(--text-subhead);
+  letter-spacing: -0.015em;
   color: var(--secondary-label);
-  font-size: 17px;
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  .header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
 }

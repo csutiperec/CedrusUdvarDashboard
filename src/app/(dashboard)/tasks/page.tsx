@@ -4,6 +4,7 @@ import { NewTaskButton } from "@/components/community/NewTaskButton";
 import { TaskItem } from "@/components/community/TaskItem";
 import styles from "@/components/community/community.module.css";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getIsAdmin, getMyPoints, getTasks } from "@/lib/community/data";
 import { todayKey } from "@/lib/community/format";
@@ -68,6 +69,7 @@ export default async function TasksPage() {
 
   return (
     <div className={styles.page}>
+      <CommunitySwitcher />
       <PageHeader
         title="Tasks"
         subtitle="Help out around Cedrus Udvar and earn community points."
@@ -77,7 +79,7 @@ export default async function TasksPage() {
       <div className={styles.stats}>
         <Link href="/leaderboard" className={styles.stat}>
           <span className={styles.statLabel}>Your points</span>
-          <span className={styles.statValue} style={{ color: "var(--indigo)" }}>
+          <span className={styles.statValue} style={{ color: "var(--accent)" }}>
             {me?.total_points ?? 0}
           </span>
         </Link>

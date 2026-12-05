@@ -14,7 +14,6 @@ type Props = {
   today: string;
 };
 
-const indigo = { "--tint": "var(--indigo)" } as React.CSSProperties;
 const green = { "--tint": "var(--green)" } as React.CSSProperties;
 
 function IntentButton({
@@ -146,7 +145,6 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
                   intent="claim"
                   label="I'll do it"
                   className={styles.buttonTinted}
-                  style={indigo}
                   pending={pending}
                 />
               )}

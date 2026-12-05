@@ -1,74 +1,98 @@
-.grid {
+/* Overview: Settings-style inset grouped lists. The fixed-colour icon tiles are
+   the one place the app uses colour for identity, as Settings does. */
+.sections {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-5) var(--space-5);
+  align-items: start;
 }
 
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  height: 100%;
+.sectionTitle {
+  margin: 0 var(--space-4) 8px;
+  font: var(--text-subhead);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--secondary-label);
 }
 
-.tileTop {
+.list {
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius-group);
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 14px 10px 16px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s var(--ease);
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--fill) 50%, transparent);
+}
+
+.row:active {
+  background: var(--fill-strong);
+}
+
+/* Separator inset to the text, as in iOS lists with icons. */
+li + li .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 62px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
 }
 
 .iconTile {
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
   color: #fff;
 }
 
-.chevron {
-  color: var(--tertiary-label);
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.tileTitle {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.rowTitle {
+  font: var(--text-body);
+  letter-spacing: -0.026em;
 }
 
-.tileText {
+.rowSubtitle {
+  font: var(--text-subhead);
+  letter-spacing: -0.015em;
   color: var(--secondary-label);
-  font-size: 15px;
-  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.tileAction {
-  margin-top: auto;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.section + .section {
-  margin-top: var(--space-6);
-}
-
-.tileBadge {
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
+.detail {
+  flex: 0 0 auto;
+  font: var(--text-body);
   color: var(--secondary-label);
-  font-size: 13px;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.sectionTitle {
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--secondary-label);
-  margin: 0 0 var(--space-2) var(--space-4);
+.chevron {
+  flex: 0 0 auto;
+  color: var(--tertiary-label);
 }
 
 .mobileSignOut {
@@ -78,14 +102,19 @@
 @media (max-width: 760px) {
   .mobileSignOut {
     display: block;
+    margin-top: var(--space-5);
   }
 }
 
 .signOutButton {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--accent);
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--radius-group);
+  background: var(--surface);
+  font: var(--text-body);
+  color: var(--red);
+}
+
+.signOutButton:active {
+  background: color-mix(in srgb, var(--surface) 85%, var(--label));
 }
