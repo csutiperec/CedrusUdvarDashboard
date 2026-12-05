@@ -42,7 +42,7 @@ export const PROBLEM_CATEGORIES = [
   { id: "cleanliness", label: "Cleanliness", tint: "var(--teal)" },
   { id: "safety", label: "Safety", tint: "var(--red)" },
   { id: "noise", label: "Noise", tint: "var(--indigo)" },
-  { id: "other", label: "Other", tint: "var(--secondary-label)" },
+  { id: "other", label: "Other", tint: "var(--gray)" },
 ] as const;
 
 export type ProblemCategory = (typeof PROBLEM_CATEGORIES)[number]["id"];

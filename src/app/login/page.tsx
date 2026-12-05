@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AppIcon } from "@/components/ui/AppIcon";
+import { CedarFillIcon } from "@/components/ui/icons";
 import { FacebookButton } from "./FacebookButton";
 import styles from "./login.module.css";
 
@@ -14,9 +16,7 @@ export default async function LoginPage({
   return (
     <main className={styles.page}>
       <div className={styles.panel}>
-        <div className={styles.appIcon} aria-hidden>
-          C
-        </div>
+        <AppIcon icon={CedarFillIcon} tint="var(--green)" size={84} className={styles.appIcon} />
         <h1 className={styles.title}>Cedrus Udvar</h1>
         <p className={styles.subtitle}>Pool, grill and trash schedules for residents.</p>
         <FacebookButton next={next} />

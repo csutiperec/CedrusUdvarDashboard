@@ -11,7 +11,8 @@ import {
   type ProblemReport,
   type ProblemStatus,
 } from "@/lib/community/types";
-import { ProblemIcon } from "@/components/ui/icons";
+import { AppIcon } from "@/components/ui/AppIcon";
+import { ProblemFillIcon } from "@/components/ui/icons";
 import styles from "./community.module.css";
 
 const STATUS: Record<ProblemStatus, { label: string; tint: string }> = {
@@ -74,9 +75,7 @@ export function ProblemItem({
 
   return (
     <li className={styles.row}>
-      <span className={styles.categoryTile} style={{ background: category.tint }} aria-hidden>
-        <ProblemIcon size={20} />
-      </span>
+      <AppIcon icon={ProblemFillIcon} tint={category.tint} size={34} />
 
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>{problem.title}</span>

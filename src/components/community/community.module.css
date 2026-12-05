@@ -434,16 +434,6 @@
 
 /* ---------- Problems ---------- */
 
-.categoryTile {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
 .photo {
   display: block;
   margin-top: var(--space-2);

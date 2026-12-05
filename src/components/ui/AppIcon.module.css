@@ -1,0 +1,65 @@
+/* iOS 27 icon style: layered glass, sharper edges, glass as a finish rather
+   than an overlay, static highlights along the top and bottom edges. */
+.icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  border-radius: 22.5%;          /* app icon squircle proportion */
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  /* Background layer: the tint, lit from above. */
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tint) 78%, #fff) 0%,
+      var(--tint) 48%,
+      color-mix(in srgb, var(--tint) 86%, #000) 100%
+    );
+  /* Sharp rim plus specular highlights: bright on the top edge, softer on the bottom. */
+  box-shadow:
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Faint glass finish across the upper half. */
+.icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 52%);
+}
+
+/* Glyph layer: separated from the background by a small, crisp shadow. */
+.glyph {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0.75px 0.75px rgba(0, 0, 0, 0.22))
+    drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.12));
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Dark icons: a graphite tile with the glyph carrying the colour. */
+  .icon {
+    color: var(--tint);
+    background: linear-gradient(180deg, #3a3a3e 0%, #232326 55%, #1a1a1c 100%);
+    box-shadow:
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .icon::before {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 52%);
+  }
+
+  .glyph {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tint) 35%, transparent))
+      drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  }
+}

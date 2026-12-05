@@ -154,3 +154,115 @@ export function CommunityIcon(props: IconProps) {
     </svg>
   );
 }
+
+/* ---------- Filled glyphs ----------
+   SF Symbols ".fill" style, used where iOS uses filled symbols: tab bars and
+   app icon tiles. Holes are cut with even-odd fills so they stay see-through. */
+
+function filled({ size = 22, ...props }: IconProps) {
+  return {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "currentColor",
+    fillRule: "evenodd" as const,
+    clipRule: "evenodd" as const,
+    "aria-hidden": true,
+    ...props,
+  };
+}
+
+/** Bold strokes for symbols that are line art even in their filled form. */
+function bold(props: IconProps) {
+  return base({ strokeWidth: 2.4, ...props });
+}
+
+export function HomeFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <path d="M11.36 3.23a1 1 0 0 1 1.28 0l8.6 7.17a1 1 0 0 1-1.28 1.54L19 11.08V19.5a2 2 0 0 1-2 2h-3V16a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v5.5H7a2 2 0 0 1-2-2v-8.42l-.96.86a1 1 0 0 1-1.28-1.54l8.6-7.17Z" />
+    </svg>
+  );
+}
+
+export function PoolFillIcon(props: IconProps) {
+  return (
+    <svg {...bold(props)}>
+      <path d="M2.5 17c1.4 0 2.4-1 3.9-1s2.4 1 3.8 1 2.4-1 3.8-1 2.4 1 3.8 1 2.3-1 3.7-1" />
+      <path d="M2.5 21c1.4 0 2.4-1 3.9-1s2.4 1 3.8 1 2.4-1 3.8-1 2.4 1 3.8 1 2.3-1 3.7-1" />
+      <path d="M8 13.5V5a2 2 0 0 1 4 0M16 13.5V5a2 2 0 0 0-4 0M8 8.5h8" />
+    </svg>
+  );
+}
+
+export function GrillFillIcon(props: IconProps) {
+  return (
+    <svg {...base({ strokeWidth: 2.2, ...props })}>
+      <path d="M3.5 10h17a8.5 7.5 0 0 1-17 0Z" fill="currentColor" />
+      <path d="M8 16.8 6.2 21.5M16 16.8l1.8 4.7M12 17.5v4" />
+      <path d="M9 2.8c-1 1 1 2 0 3.7M13 2.8c-1 1 1 2 0 3.7M17 2.8c-1 1 1 2 0 3.7" />
+    </svg>
+  );
+}
+
+export function TrashFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <path d="M9 3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V5h4.25a1 1 0 1 1 0 2H4.75a1 1 0 0 1 0-2H9V3.5Zm1.5.25V5h3V3.75h-3Z" />
+      <path d="M5.8 8.5h12.4l-.86 11.64A2 2 0 0 1 15.35 22h-6.7a2 2 0 0 1-1.99-1.86L5.8 8.5Zm4.2 2.75a.9.9 0 0 0-.9.9v6a.9.9 0 1 0 1.8 0v-6a.9.9 0 0 0-.9-.9Zm4 0a.9.9 0 0 0-.9.9v6a.9.9 0 1 0 1.8 0v-6a.9.9 0 0 0-.9-.9Z" />
+    </svg>
+  );
+}
+
+export function TasksFillIcon(props: IconProps) {
+  return (
+    <svg {...bold(props)}>
+      <path d="m3.8 6.3 1.7 1.7 3.2-3.3M3.8 12.3l1.7 1.7 3.2-3.3M3.8 18.3l1.7 1.7 3.2-3.3" />
+      <path d="M12.5 7h7.5M12.5 13h7.5M12.5 19h7.5" />
+    </svg>
+  );
+}
+
+export function TrophyFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <path d="M6.5 2.5h11V9a5.5 5.5 0 0 1-11 0V2.5Z" />
+      <path d="M10.6 14.3h2.8l.4 3.2h-3.6l.4-3.2ZM7.5 19.5A1.5 1.5 0 0 1 9 18h6a1.5 1.5 0 0 1 1.5 1.5v2h-9v-2Z" />
+      <path
+        d="M6.5 4.5H4.4a2.6 2.6 0 0 0 2.5 4.1M17.5 4.5h2.1a2.6 2.6 0 0 1-2.5 4.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function ProblemFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <path d="M10.27 3.5a2 2 0 0 1 3.46 0l8.2 14.5A2 2 0 0 1 20.2 21H3.8a2 2 0 0 1-1.73-3l8.2-14.5ZM12 8.2a1.05 1.05 0 0 0-1.05 1.05v4.6a1.05 1.05 0 0 0 2.1 0v-4.6A1.05 1.05 0 0 0 12 8.2Zm0 7.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" />
+    </svg>
+  );
+}
+
+export function CommunityFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <circle cx="9" cy="7.5" r="3.7" />
+      <path d="M2.5 19.3c0-3.6 2.9-6.1 6.5-6.1s6.5 2.5 6.5 6.1a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2Z" />
+      <circle cx="17" cy="8.6" r="2.8" />
+      <path d="M16.6 13.6c3.1 0 5.4 2 5.4 4.9a1 1 0 0 1-1 1h-3.7c.1-2.4-.6-4.4-2.1-5.8.4-.06.9-.1 1.4-.1Z" />
+    </svg>
+  );
+}
+
+/** A cedar, for the Cedrus Udvar app icon. */
+export function CedarFillIcon(props: IconProps) {
+  return (
+    <svg {...filled(props)}>
+      <path d="M12 1.8 7.3 7.6h2.4L5.6 12.4h2.8L3.6 18h7.2v4h2.4v-4h7.2l-4.8-5.6h2.8l-4.1-4.8h2.4L12 1.8Z" />
+    </svg>
+  );
+}

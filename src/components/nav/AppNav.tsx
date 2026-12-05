@@ -78,7 +78,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
               className={`${styles.tab} ${active ? styles.tabActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
+              <Icon size={24} />
               <span className={styles.tabLabel}>{label}</span>
             </Link>
           );

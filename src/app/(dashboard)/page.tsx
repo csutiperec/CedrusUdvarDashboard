@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { navGroups, navItems } from "@/components/nav/navItems";
@@ -60,12 +61,10 @@ export default async function OverviewPage() {
               <ul className={styles.list}>
                 {navItems
                   .filter((item) => item.group === group)
-                  .map(({ href, label, icon: Icon, tint }) => (
+                  .map(({ href, label, iconFill, tint }) => (
                     <li key={href}>
                       <Link href={href} className={styles.row}>
-                        <span className={styles.iconTile} style={{ background: tint }}>
-                          <Icon size={19} strokeWidth={2} />
-                        </span>
+                        <AppIcon icon={iconFill} tint={tint} size={34} />
                         <span className={styles.rowText}>
                           <span className={styles.rowTitle}>{label}</span>
                           <span className={styles.rowSubtitle}>{descriptions[href]}</span>
