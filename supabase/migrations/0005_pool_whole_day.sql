@@ -1,5 +1,9 @@
 -- Pool is booked by the day ("I have friends over on the 12th"), not by the hour.
 -- Several households can book the same day (amenities.capacity).
+alter table public.amenities drop constraint amenities_slot_minutes_check;
+alter table public.amenities add constraint amenities_slot_minutes_check
+  check (slot_minutes between 15 and 1440);
+
 update public.amenities
 set opens_at = '08:00',
     closes_at = '22:00',
