@@ -14,21 +14,22 @@ import styles from "./schedules.module.css";
 const VIEWS: CalendarView[] = ["day", "month", "list"];
 const hrefFor = hrefBuilder("/trash");
 
+/**
+ * Two events per collection: "Out" on the evening before and "In" on the day,
+ * both belonging to whoever signed up for that collection.
+ */
 function toEvents(days: TrashDay[], userId: string | null): Map<string, CalendarEvent[]> {
   const map = new Map<string, CalendarEvent[]>();
+  const add = (key: string, e: CalendarEvent) => map.set(key, [...(map.get(key) ?? []), e]);
   for (const d of days) {
-    const mine = d.duty?.user_id === userId;
-    map.set(d.date, [
-      {
-        id: d.date,
-        title: d.duty ? (mine ? "You" : displayName(d.duty.profile)) : "Open",
-        subtitle: d.duty?.completed_at ? `${d.label} · Done` : d.label,
-        mine: Boolean(d.duty) && mine,
-        open: !d.duty,
-        done: Boolean(d.duty?.completed_at),
-      },
-    ]);
+    const mine = Boolean(d.duty) && d.duty?.user_id === userId;
+    const who = d.duty ? (mine ? "You" : displayName(d.duty.profile)) : "Open";
+    const base = { mine, open: !d.duty, done: Boolean(d.duty?.completed_at), subtitle: who };
+    add(d.date, { ...base, id: `${d.date}-in`, title: `In · ${d.label}` });
+    add(addDays(d.date, -1), { ...base, id: `${d.date}-out`, title: `Out · ${d.label}` });
   }
+  // Morning job (bring in) before the evening job (put out).
+  for (const list of map.values()) list.sort((x, y) => (x.id.endsWith("-in") ? -1 : 0) - (y.id.endsWith("-in") ? -1 : 0));
   return map;
 }
 
@@ -39,7 +40,7 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
 
   const grid = monthGrid(date);
   const listEnd = addDays(today, 8 * 7 - 1);
-  const [from, to] = view === "list" ? [today, listEnd] : [grid[0] < today ? grid[0] : today, grid[41] > listEnd ? grid[41] : listEnd];
+  const [from, to] = view === "list" ? [today, listEnd] : [grid[0] < today ? grid[0] : today, addDays(grid[41] > listEnd ? grid[41] : listEnd, 1)];
 
   const [me, days] = await Promise.all([getCurrentPerson(), getTrashDays(from, to)]);
   const userId = me?.id ?? null;
@@ -51,7 +52,8 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
     .sort((a, b) => isoWeekday(a.date) - isoWeekday(b.date))
     .map((d) => `${binRoutine(d.date)}: ${d.label}`);
   const events = toEvents(days, userId);
-  const selected = days.find((d) => d.date === date);
+  const bringIn = days.find((d) => d.date === date);
+  const putOut = days.find((d) => d.date === addDays(date, 1));
 
   return (
     <div className={calendar.page} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
@@ -97,13 +99,22 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
             <MiniMonth date={date} events={events} hrefFor={hrefFor} />
           </aside>
           <section className={calendar.dayMain}>
-            <h3 className={styles.sectionHeader}>{date === today ? "Today" : formatDay(date)}</h3>
-            {selected ? (
-              <ul className={styles.group}>
-                <TrashRow day={selected} me={me} />
-              </ul>
-            ) : (
-              <p className={calendar.empty}>No collection on this day.</p>
+            {!bringIn && !putOut && <p className={calendar.empty}>No bins to move on this day.</p>}
+            {bringIn && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionHeader}>Bring in · {date === today ? "Today" : formatDay(date)}</h3>
+                <ul className={styles.group}>
+                  <TrashRow day={bringIn} me={me} />
+                </ul>
+              </section>
+            )}
+            {putOut && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionHeader}>Put out · {date === today ? "This evening" : `${formatDay(date)} evening`}</h3>
+                <ul className={styles.group}>
+                  <TrashRow day={putOut} me={me} />
+                </ul>
+              </section>
             )}
           </section>
         </div>
