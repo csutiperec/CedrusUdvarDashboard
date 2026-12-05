@@ -18,12 +18,13 @@ export async function bookSlot(_prev: ActionState, form: FormData): Promise<Acti
   const startsAt = String(form.get("startsAt"));
   const endsAt = String(form.get("endsAt"));
   const guests = Math.max(0, Math.min(20, Number(form.get("guests") ?? 0) || 0));
+  const note = String(form.get("note") ?? "").trim().slice(0, 280) || null;
   if (!AMENITIES.includes(amenityId)) return { error: "Unknown schedule." };
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("amenity_bookings")
-    .insert({ amenity_id: amenityId, starts_at: startsAt, ends_at: endsAt, guests });
+    .insert({ amenity_id: amenityId, starts_at: startsAt, ends_at: endsAt, guests, note });
   if (error) return { error: friendly(error.message) };
 
   revalidatePath(`/${amenityId}`);
