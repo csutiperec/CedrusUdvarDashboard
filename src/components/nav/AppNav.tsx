@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
+import { useOptimisticLink } from "@/components/ui/useOptimisticLink";
 import { SignOutIcon } from "@/components/ui/icons";
 import { navGroups, navItems } from "./navItems";
 import styles from "./AppNav.module.css";
@@ -14,7 +15,8 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AppNav({ userName, avatarUrl }: AppNavProps) {
-  const pathname = usePathname();
+  // Highlight the tapped tab straight away, not when the next page arrives.
+  const { current: pathname, onClick } = useOptimisticLink(usePathname(), { scroll: true });
 
   return (
     <>
@@ -39,6 +41,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
                       <li key={href}>
                         <Link
                           href={href}
+                          onClick={onClick(href, href)}
                           className={`${styles.link} ${active ? styles.active : ""}`}
                           aria-current={active ? "page" : undefined}
                         >
@@ -73,6 +76,7 @@ export function AppNav({ userName, avatarUrl }: AppNavProps) {
             <Link
               key={href}
               href={href}
+              onClick={onClick(href, href)}
               className={`${styles.tab} ${active ? styles.tabActive : ""}`}
               aria-current={active ? "page" : undefined}
             >

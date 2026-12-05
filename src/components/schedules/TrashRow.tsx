@@ -1,21 +1,38 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useOptimistic } from "react";
 import { claimTrashDay, releaseTrashDay, setTrashDayDone } from "@/lib/schedules/actions";
 import { relativeDay } from "@/lib/schedules/time";
-import type { TrashDay } from "@/lib/schedules/types";
+import type { ActionState, Person, TrashDay, TrashDuty } from "@/lib/schedules/types";
 import { Avatar, displayName } from "./Avatar";
 import styles from "./schedules.module.css";
 
-export function TrashRow({ day, currentUserId }: { day: TrashDay; currentUserId: string | null }) {
-  const [claimState, claim, claiming] = useActionState(claimTrashDay, null);
-  const [releaseState, release, releasing] = useActionState(releaseTrashDay, null);
-  const [doneState, toggleDone, saving] = useActionState(setTrashDayDone, null);
+export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
+  // The row changes as soon as a button is tapped; the server catches up behind it.
+  const [duty, setDuty] = useOptimistic(day.duty);
 
-  const duty = day.duty;
-  const mine = duty?.user_id === currentUserId;
+  const [claimState, claim, claiming] = useActionState(async (prev: ActionState, form: FormData) => {
+    if (me) {
+      const optimistic: TrashDuty = { duty_date: day.date, user_id: me.id, completed_at: null, profile: me };
+      setDuty(optimistic);
+    }
+    return claimTrashDay(prev, form);
+  }, null);
+  const [releaseState, release, releasing] = useActionState(async (prev: ActionState, form: FormData) => {
+    setDuty(null);
+    return releaseTrashDay(prev, form);
+  }, null);
+  const [doneState, toggleDone, toggling] = useActionState(async (prev: ActionState, form: FormData) => {
+    if (day.duty) {
+      setDuty({ ...day.duty, completed_at: form.get("done") === "true" ? new Date().toISOString() : null });
+    }
+    return setTrashDayDone(prev, form);
+  }, null);
+
+  const saving = claiming || releasing || toggling;
+  const mine = Boolean(me) && duty?.user_id === me?.id;
   const done = Boolean(duty?.completed_at);
-  const error = claimState?.error ?? releaseState?.error ?? doneState?.error;
+  const error = saving ? undefined : (claimState?.error ?? releaseState?.error ?? doneState?.error);
 
   return (
     <li className={styles.row}>
@@ -34,8 +51,8 @@ export function TrashRow({ day, currentUserId }: { day: TrashDay; currentUserId:
       {!duty && (
         <form action={claim}>
           <input type="hidden" name="date" value={day.date} />
-          <button className={styles.buttonTinted} disabled={claiming}>
-            {claiming ? "Signing up…" : "Sign up"}
+          <button className={styles.buttonTinted} disabled={saving}>
+            Sign up
           </button>
         </form>
       )}
@@ -58,8 +75,8 @@ export function TrashRow({ day, currentUserId }: { day: TrashDay; currentUserId:
           {!done && (
             <form action={release}>
               <input type="hidden" name="date" value={day.date} />
-              <button className={styles.buttonPlain} disabled={releasing}>
-                {releasing ? "…" : "Give back"}
+              <button className={styles.buttonPlain} disabled={saving}>
+                Give back
               </button>
             </form>
           )}
