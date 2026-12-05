@@ -46,10 +46,14 @@ export async function cancelBooking(_prev: ActionState, form: FormData): Promise
   return { ok: true };
 }
 
+function trashTask(form: FormData): "out" | "in" {
+  return form.get("task") === "out" ? "out" : "in";
+}
+
 export async function claimTrashDay(_prev: ActionState, form: FormData): Promise<ActionState> {
   const date = String(form.get("date"));
   const supabase = await createClient();
-  const { error } = await supabase.from("trash_duties").insert({ duty_date: date });
+  const { error } = await supabase.from("trash_duties").insert({ duty_date: date, task: trashTask(form) });
   if (error) return { error: friendly(error.message) };
   revalidatePath("/trash");
   return { ok: true };
@@ -61,7 +65,8 @@ export async function releaseTrashDay(_prev: ActionState, form: FormData): Promi
   const { error, count } = await supabase
     .from("trash_duties")
     .delete({ count: "exact" })
-    .eq("duty_date", date);
+    .eq("duty_date", date)
+    .eq("task", trashTask(form));
   if (error) return { error: friendly(error.message) };
   if (!count) return { error: "You can only give back your own days." };
   revalidatePath("/trash");
@@ -75,7 +80,8 @@ export async function setTrashDayDone(_prev: ActionState, form: FormData): Promi
   const { error, count } = await supabase
     .from("trash_duties")
     .update({ completed_at: done ? new Date().toISOString() : null }, { count: "exact" })
-    .eq("duty_date", date);
+    .eq("duty_date", date)
+    .eq("task", trashTask(form));
   if (error) return { error: friendly(error.message) };
   if (!count) return { error: "You can only update your own days." };
   revalidatePath("/trash");

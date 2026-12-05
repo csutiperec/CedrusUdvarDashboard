@@ -34,15 +34,25 @@ export interface Slot {
   isPast: boolean;
 }
 
+export type TrashTaskKind = "out" | "in";
+
+export const TASK_NAME: Record<TrashTaskKind, string> = { out: "Put out", in: "Bring in" };
+
 export interface TrashDuty {
-  duty_date: string;
+  duty_date: string; // the collection day
+  task: TrashTaskKind;
   user_id: string;
   completed_at: string | null;
   profile: Person | null;
 }
 
-export interface TrashDay {
+/** One job on the bin rota: put out (evening before) or bring in (collection day). */
+export interface TrashTask {
+  /** Day the job is done. */
   date: string;
+  /** Collection day it belongs to. */
+  collection: string;
+  kind: TrashTaskKind;
   label: string;
   duty: TrashDuty | null;
 }

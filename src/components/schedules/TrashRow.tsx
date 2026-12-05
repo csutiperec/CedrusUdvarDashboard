@@ -2,18 +2,19 @@
 
 import { useActionState, useOptimistic } from "react";
 import { claimTrashDay, releaseTrashDay, setTrashDayDone } from "@/lib/schedules/actions";
-import { binRoutine, relativeDay } from "@/lib/schedules/time";
-import type { ActionState, Person, TrashDay, TrashDuty } from "@/lib/schedules/types";
+import { formatDay, relativeDay } from "@/lib/schedules/time";
+import { TASK_NAME, type ActionState, type Person, type TrashDuty, type TrashTask } from "@/lib/schedules/types";
 import { Avatar, displayName } from "./Avatar";
 import styles from "./schedules.module.css";
 
-export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
+export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
+  const day = task;
   // The row changes as soon as a button is tapped; the server catches up behind it.
   const [duty, setDuty] = useOptimistic(day.duty);
 
   const [claimState, claim, claiming] = useActionState(async (prev: ActionState, form: FormData) => {
     if (me) {
-      const optimistic: TrashDuty = { duty_date: day.date, user_id: me.id, completed_at: null, profile: me };
+      const optimistic: TrashDuty = { duty_date: task.collection, task: task.kind, user_id: me.id, completed_at: null, profile: me };
       setDuty(optimistic);
     }
     return claimTrashDay(prev, form);
@@ -39,18 +40,20 @@ export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
       {duty ? <Avatar person={duty.profile} size={32} /> : <span className={styles.avatarEmpty} aria-hidden />}
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>
-          {relativeDay(day.date)} <span className={styles.badge}>{day.label}</span>
+          {TASK_NAME[task.kind]} · {relativeDay(task.date)}
+          {task.kind === "out" ? " evening" : ""} <span className={styles.badge}>{task.label}</span>
         </span>
         <span className={`${styles.rowSubtitle} ${mine ? styles.mine : ""}`}>
           {duty ? (mine ? "You" : displayName(duty.profile)) : "No one yet"}
-          {done ? " · Done" : ` · ${binRoutine(day.date)}`}
+          {done ? " · Done" : task.kind === "out" ? ` · for ${formatDay(task.collection, { weekday: "long" })}'s collection` : ""}
         </span>
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>
 
       {!duty && (
         <form action={claim}>
-          <input type="hidden" name="date" value={day.date} />
+          <input type="hidden" name="date" value={task.collection} />
+          <input type="hidden" name="task" value={task.kind} />
           <button className={styles.buttonTinted} disabled={saving}>
             Sign up
           </button>
@@ -60,7 +63,8 @@ export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
       {mine && (
         <div className={styles.rowActions}>
           <form action={toggleDone}>
-            <input type="hidden" name="date" value={day.date} />
+            <input type="hidden" name="date" value={task.collection} />
+          <input type="hidden" name="task" value={task.kind} />
             <input type="hidden" name="done" value={String(!done)} />
             <button
               className={done ? styles.checkDone : styles.check}
@@ -74,7 +78,8 @@ export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
           </form>
           {!done && (
             <form action={release}>
-              <input type="hidden" name="date" value={day.date} />
+              <input type="hidden" name="date" value={task.collection} />
+          <input type="hidden" name="task" value={task.kind} />
               <button className={styles.buttonPlain} disabled={saving}>
                 Give back
               </button>

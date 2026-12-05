@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isoWeekday, localDateKey, timeToMinutes, zonedInstant } from "./time";
-import type { Amenity, AmenityId, Booking, Person, Slot, TrashDay, TrashDuty } from "./types";
+import type { Amenity, AmenityId, Booking, Person, Slot, TrashDuty, TrashTask } from "./types";
 
 const PROFILE = "profile:profiles(id, full_name, avatar_url)";
 
@@ -73,32 +73,42 @@ export async function getMyUpcomingBookings(amenityId: AmenityId, userId: string
   return (data ?? []) as unknown as Booking[];
 }
 
-/** Every collection day from `fromKey` to `toKey` (inclusive), with who signed up. */
-export async function getTrashDays(fromKey: string, toKey: string): Promise<TrashDay[]> {
+/** Every put-out and bring-in job done from `fromKey` to `toKey` (inclusive), with who signed up. */
+export async function getTrashTasks(fromKey: string, toKey: string): Promise<TrashTask[]> {
+  // A put-out job on `toKey` belongs to the collection the day after.
+  const lastCollection = addDays(toKey, 1);
   const supabase = await createClient();
   const [{ data: days, error: daysError }, { data: duties, error: dutiesError }] = await Promise.all([
     supabase.from("trash_collection_days").select("iso_weekday, label"),
     supabase
       .from("trash_duties")
-      .select(`duty_date, user_id, completed_at, ${PROFILE}`)
+      .select(`duty_date, task, user_id, completed_at, ${PROFILE}`)
       .gte("duty_date", fromKey)
-      .lte("duty_date", toKey),
+      .lte("duty_date", lastCollection),
   ]);
   if (daysError) throw new Error(daysError.message);
   if (dutiesError) throw new Error(dutiesError.message);
 
   const labels = new Map((days ?? []).map((d) => [d.iso_weekday as number, d.label as string]));
-  const byDate = new Map(((duties ?? []) as unknown as TrashDuty[]).map((d) => [d.duty_date, d]));
+  const byKey = new Map(((duties ?? []) as unknown as TrashDuty[]).map((d) => [`${d.duty_date}/${d.task}`, d]));
 
-  const result: TrashDay[] = [];
-  for (let key = fromKey; key <= toKey; key = addDays(key, 1)) {
+  const result: TrashTask[] = [];
+  for (let key = fromKey; key <= lastCollection; key = addDays(key, 1)) {
     const label = labels.get(isoWeekday(key));
-    if (label) result.push({ date: key, label, duty: byDate.get(key) ?? null });
+    if (!label) continue;
+    const out = addDays(key, -1);
+    if (out >= fromKey && out <= toKey) {
+      result.push({ date: out, collection: key, kind: "out", label, duty: byKey.get(`${key}/out`) ?? null });
+    }
+    if (key <= toKey) {
+      result.push({ date: key, collection: key, kind: "in", label, duty: byKey.get(`${key}/in`) ?? null });
+    }
   }
-  return result;
+  // By day, with the morning bring-in before the evening put-out.
+  return result.sort((x, y) => x.date.localeCompare(y.date) || (x.kind === "in" ? -1 : 1));
 }
 
-export async function getTrashRota(weeks = 8): Promise<TrashDay[]> {
+export async function getTrashRota(weeks = 8): Promise<TrashTask[]> {
   const today = localDateKey();
-  return getTrashDays(today, addDays(today, weeks * 7 - 1));
+  return getTrashTasks(today, addDays(today, weeks * 7 - 1));
 }
