@@ -1,8 +1,12 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-/** Supabase client for Server Components, Route Handlers and Server Actions. */
-export async function createClient() {
+/**
+ * Supabase client for Server Components, Route Handlers and Server Actions.
+ * Cached per request while rendering, so every data helper reuses one client.
+ */
+export const createClient = cache(async () => {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -26,4 +30,4 @@ export async function createClient() {
       },
     },
   );
-}
+});
