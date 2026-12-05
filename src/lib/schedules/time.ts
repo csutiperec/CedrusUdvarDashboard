@@ -119,3 +119,9 @@ export function localMinutes(date: Date | string): number {
   const [h, m] = formatTime(date).split(":").map(Number);
   return h * 60 + m;
 }
+
+/** "Out Sun evening · in Mon" for a bin collection on `key`. */
+export function binRoutine(key: string): string {
+  const day = (k: string) => formatDay(k, { weekday: "short" });
+  return `Out ${day(addDays(key, -1))} evening · in ${day(key)}`;
+}

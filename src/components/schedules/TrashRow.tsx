@@ -2,7 +2,7 @@
 
 import { useActionState, useOptimistic } from "react";
 import { claimTrashDay, releaseTrashDay, setTrashDayDone } from "@/lib/schedules/actions";
-import { relativeDay } from "@/lib/schedules/time";
+import { binRoutine, relativeDay } from "@/lib/schedules/time";
 import type { ActionState, Person, TrashDay, TrashDuty } from "@/lib/schedules/types";
 import { Avatar, displayName } from "./Avatar";
 import styles from "./schedules.module.css";
@@ -43,7 +43,7 @@ export function TrashRow({ day, me }: { day: TrashDay; me: Person | null }) {
         </span>
         <span className={`${styles.rowSubtitle} ${mine ? styles.mine : ""}`}>
           {duty ? (mine ? "You" : displayName(duty.profile)) : "No one yet"}
-          {done && " · Done"}
+          {done ? " · Done" : ` · ${binRoutine(day.date)}`}
         </span>
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>

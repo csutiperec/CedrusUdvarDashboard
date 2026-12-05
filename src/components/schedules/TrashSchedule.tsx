@@ -1,5 +1,5 @@
 import { getCurrentPerson, getTrashDays } from "@/lib/schedules/data";
-import { addDays, formatDay, isDateKey, localDateKey, monthGrid, relativeDay, type CalendarView } from "@/lib/schedules/time";
+import { addDays, binRoutine, isoWeekday, formatDay, isDateKey, localDateKey, monthGrid, relativeDay, type CalendarView } from "@/lib/schedules/time";
 import type { TrashDay } from "@/lib/schedules/types";
 import { CalendarToolbar } from "@/components/calendar/CalendarToolbar";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
@@ -46,7 +46,10 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
   const upcoming = days.filter((d) => d.date >= today && d.date <= listEnd);
   const myNext = upcoming.find((d) => d.duty?.user_id === userId && !d.duty?.completed_at);
   const open = upcoming.filter((d) => !d.duty).length;
-  const labels = Array.from(new Set(days.map((d) => d.label)));
+  // One line per weekday of the rota, e.g. "Out Sun evening · in Mon: General waste".
+  const rota = Array.from(new Map(days.map((d) => [isoWeekday(d.date), d])).values())
+    .sort((a, b) => isoWeekday(a.date) - isoWeekday(b.date))
+    .map((d) => `${binRoutine(d.date)}: ${d.label}`);
   const events = toEvents(days, userId);
   const selected = days.find((d) => d.date === date);
 
@@ -54,7 +57,7 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
     <div className={calendar.page} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
       <PageHeader
         title="Trash"
-        subtitle="Take the bins out the evening before collection. Sign up for a day that suits you."
+        subtitle="Each turn: put the bins out the evening before collection and bring them back in on the day. Sign up for a day that suits you."
       />
 
       <div className={styles.summary}>
@@ -73,7 +76,7 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
       {view === "month" && (
         <>
           <MonthGrid date={date} events={events} hrefFor={hrefFor} />
-          <p className={calendar.hint}>Collection: {labels.join(", ")}. Pick a day to sign up.</p>
+          <p className={calendar.hint}>{rota.join(". ")}. Pick a day to sign up.</p>
         </>
       )}
 
@@ -84,7 +87,7 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
               <TrashRow key={day.date} day={day} me={me} />
             ))}
           </ul>
-          <p className={styles.footnote}>Collection: {labels.join(", ")}.</p>
+          <p className={styles.footnote}>{rota.join(". ")}.</p>
         </section>
       )}
 
