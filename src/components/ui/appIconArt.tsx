@@ -4,8 +4,10 @@
  * soft contact shadows and crisp highlights. The tile's squircle mask, rim
  * and gloss come from AppIcon.module.css.
  *
- * Gradient ids are prefixed per icon; repeated ids across copies of the same
- * icon are harmless because their definitions are identical.
+ * All gradients and filters live once in <AppIconDefs />, rendered at the top
+ * of <body>. Keeping them out of the icons matters: a url(#id) resolves to the
+ * first element with that id, and if that copy sits in a hidden part of the
+ * page (like the top bar's links on phones) every icon using it goes blank.
  */
 
 type ArtProps = { size: number };
@@ -19,39 +21,15 @@ function Svg({ size, children }: ArtProps & { children: React.ReactNode }) {
 }
 
 /** White tile background, as on Home, Reminders and Notes. */
-function LightTile({ id }: { id: string }) {
-  return (
-    <>
-      <defs>
-        <linearGradient id={`${id}-tile`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#ececf0" />
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" fill={`url(#${id}-tile)`} />
-    </>
-  );
+function LightTile() {
+  return <rect width="100" height="100" fill="url(#icon-light-tile)" />;
 }
 
 /** Cedrus Udvar: Apple Home-style house, an orange-to-yellow roof and walls on white. */
 export function HomeArt({ size }: ArtProps) {
   return (
     <Svg size={size}>
-      <LightTile id="home" />
-      <defs>
-        <linearGradient id="home-house" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff9a1f" />
-          <stop offset="0.55" stopColor="#ffb51f" />
-          <stop offset="1" stopColor="#ffd43b" />
-        </linearGradient>
-        <linearGradient id="home-shine" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <filter id="home-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#b35a00" floodOpacity="0.28" />
-        </filter>
-      </defs>
+      <LightTile />
       {/* House: rounded roof peak, rounded eaves and base. */}
       <path
         filter="url(#home-shadow)"
@@ -74,29 +52,6 @@ export function PoolArt({ size }: ArtProps) {
     `M-5 ${y} C 8 ${y - 6}, 18 ${y - 6}, 30 ${y} S 52 ${y + 6}, 65 ${y} S 88 ${y - 6}, 105 ${y} V 105 H -5 Z`;
   return (
     <Svg size={size}>
-      <defs>
-        <linearGradient id="pool-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fe3ff" />
-          <stop offset="1" stopColor="#3fb5f5" />
-        </linearGradient>
-        <linearGradient id="pool-w1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2aa7f2" />
-          <stop offset="1" stopColor="#0d78e0" />
-        </linearGradient>
-        <linearGradient id="pool-w2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a8ff0" />
-          <stop offset="1" stopColor="#0a5fcc" />
-        </linearGradient>
-        <linearGradient id="pool-w3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f74e0" />
-          <stop offset="1" stopColor="#0646b0" />
-        </linearGradient>
-        <linearGradient id="pool-chrome" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#c9d3de" />
-          <stop offset="0.45" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#aab6c4" />
-        </linearGradient>
-      </defs>
       <rect width="100" height="100" fill="url(#pool-sky)" />
       {/* Ladder rails curve over the edge and down into the water. */}
       <g fill="none" stroke="url(#pool-chrome)" strokeWidth="5.5" strokeLinecap="round">
@@ -124,29 +79,6 @@ export function PoolArt({ size }: ArtProps) {
 export function GrillArt({ size }: ArtProps) {
   return (
     <Svg size={size}>
-      <defs>
-        <linearGradient id="grill-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd34d" />
-          <stop offset="1" stopColor="#ff7a1a" />
-        </linearGradient>
-        <linearGradient id="grill-bowl" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a4a50" />
-          <stop offset="1" stopColor="#111114" />
-        </linearGradient>
-        <linearGradient id="grill-flame" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#ff3b1f" />
-          <stop offset="0.6" stopColor="#ff9500" />
-          <stop offset="1" stopColor="#ffe066" />
-        </linearGradient>
-        <linearGradient id="grill-chrome" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#b9c0c8" />
-          <stop offset="0.5" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#a7aeb7" />
-        </linearGradient>
-        <filter id="grill-shadow" x="-20%" y="-20%" width="140%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#7a2a00" floodOpacity="0.35" />
-        </filter>
-      </defs>
       <rect width="100" height="100" fill="url(#grill-bg)" />
       {/* Flames. */}
       <g fill="url(#grill-flame)">
@@ -174,21 +106,7 @@ export function GrillArt({ size }: ArtProps) {
 export function TrashArt({ size }: ArtProps) {
   return (
     <Svg size={size}>
-      <LightTile id="trash" />
-      <defs>
-        <linearGradient id="trash-body" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#2fb552" />
-          <stop offset="0.35" stopColor="#5fe081" />
-          <stop offset="1" stopColor="#1f9a41" />
-        </linearGradient>
-        <linearGradient id="trash-lid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3ccf63" />
-          <stop offset="1" stopColor="#17863a" />
-        </linearGradient>
-        <filter id="trash-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#0b5a22" floodOpacity="0.3" />
-        </filter>
-      </defs>
+      <LightTile />
       <g filter="url(#trash-shadow)">
         <path d="M27 34h46l-4.2 44.5a6 6 0 0 1-6 5.5H37.2a6 6 0 0 1-6-5.5L27 34Z" fill="url(#trash-body)" />
         {/* Ribs. */}
@@ -204,25 +122,18 @@ export function TrashArt({ size }: ArtProps) {
   );
 }
 
+const TASK_ROWS = [
+  { y: 29, a: "#47a3ff", b: "#0a6cff" },
+  { y: 50, a: "#ff6b61", b: "#e8261c" },
+  { y: 71, a: "#ffb340", b: "#ff8a00" },
+];
+
 /** Tasks: Apple Reminders-style list on white. */
 export function TasksArt({ size }: ArtProps) {
-  const rows = [
-    { y: 29, a: "#47a3ff", b: "#0a6cff" },
-    { y: 50, a: "#ff6b61", b: "#e8261c" },
-    { y: 71, a: "#ffb340", b: "#ff8a00" },
-  ];
   return (
     <Svg size={size}>
-      <LightTile id="tasks" />
-      <defs>
-        {rows.map(({ y, a, b }) => (
-          <linearGradient key={y} id={`tasks-dot-${y}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={a} />
-            <stop offset="1" stopColor={b} />
-          </linearGradient>
-        ))}
-      </defs>
-      {rows.map(({ y }) => (
+      <LightTile />
+      {TASK_ROWS.map(({ y }) => (
         <g key={y}>
           <circle cx="26" cy={y} r="8.5" fill={`url(#tasks-dot-${y})`} />
           <circle cx="26" cy={y} r="5.6" fill="none" stroke="#fff" strokeWidth="1.8" />
@@ -237,25 +148,6 @@ export function TasksArt({ size }: ArtProps) {
 export function LeaderboardArt({ size }: ArtProps) {
   return (
     <Svg size={size}>
-      <defs>
-        <linearGradient id="lead-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7a78ff" />
-          <stop offset="1" stopColor="#3a35c8" />
-        </linearGradient>
-        <linearGradient id="lead-gold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e0a000" />
-          <stop offset="0.35" stopColor="#fff2a8" />
-          <stop offset="0.6" stopColor="#ffd23f" />
-          <stop offset="1" stopColor="#c98700" />
-        </linearGradient>
-        <linearGradient id="lead-base" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5a3d1e" />
-          <stop offset="1" stopColor="#2e1d0c" />
-        </linearGradient>
-        <filter id="lead-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#150f5c" floodOpacity="0.5" />
-        </filter>
-      </defs>
       <rect width="100" height="100" fill="url(#lead-bg)" />
       <g filter="url(#lead-shadow)">
         {/* Handles. */}
@@ -279,16 +171,7 @@ export function LeaderboardArt({ size }: ArtProps) {
 export function ProblemsArt({ size }: ArtProps) {
   return (
     <Svg size={size}>
-      <LightTile id="prob" />
-      <defs>
-        <linearGradient id="prob-red" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff7a6e" />
-          <stop offset="1" stopColor="#e3201a" />
-        </linearGradient>
-        <filter id="prob-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#8a0d08" floodOpacity="0.28" />
-        </filter>
-      </defs>
+      <LightTile />
       <path
         filter="url(#prob-shadow)"
         fill="url(#prob-red)"
@@ -301,5 +184,115 @@ export function ProblemsArt({ size }: ArtProps) {
       <rect x="46.2" y="40" width="7.6" height="21" rx="3.8" fill="#fff" />
       <circle cx="50" cy="69" r="4.2" fill="#fff" />
     </Svg>
+  );
+}
+
+/** Shared gradients and filters for every icon. Render once, early in <body>. */
+export function AppIconDefs() {
+  return (
+    <svg aria-hidden width="0" height="0" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
+      <defs>
+        <linearGradient id="icon-light-tile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ececf0" />
+        </linearGradient>
+        <linearGradient id="home-house" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff9a1f" />
+          <stop offset="0.55" stopColor="#ffb51f" />
+          <stop offset="1" stopColor="#ffd43b" />
+        </linearGradient>
+        <linearGradient id="home-shine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <filter id="home-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#b35a00" floodOpacity="0.28" />
+        </filter>
+        <linearGradient id="pool-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fe3ff" />
+          <stop offset="1" stopColor="#3fb5f5" />
+        </linearGradient>
+        <linearGradient id="pool-w1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2aa7f2" />
+          <stop offset="1" stopColor="#0d78e0" />
+        </linearGradient>
+        <linearGradient id="pool-w2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a8ff0" />
+          <stop offset="1" stopColor="#0a5fcc" />
+        </linearGradient>
+        <linearGradient id="pool-w3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0f74e0" />
+          <stop offset="1" stopColor="#0646b0" />
+        </linearGradient>
+        <linearGradient id="pool-chrome" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#c9d3de" />
+          <stop offset="0.45" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#aab6c4" />
+        </linearGradient>
+        <linearGradient id="grill-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffd34d" />
+          <stop offset="1" stopColor="#ff7a1a" />
+        </linearGradient>
+        <linearGradient id="grill-bowl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a4a50" />
+          <stop offset="1" stopColor="#111114" />
+        </linearGradient>
+        <linearGradient id="grill-flame" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#ff3b1f" />
+          <stop offset="0.6" stopColor="#ff9500" />
+          <stop offset="1" stopColor="#ffe066" />
+        </linearGradient>
+        <linearGradient id="grill-chrome" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#b9c0c8" />
+          <stop offset="0.5" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#a7aeb7" />
+        </linearGradient>
+        <filter id="grill-shadow" x="-20%" y="-20%" width="140%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#7a2a00" floodOpacity="0.35" />
+        </filter>
+        <linearGradient id="trash-body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#2fb552" />
+          <stop offset="0.35" stopColor="#5fe081" />
+          <stop offset="1" stopColor="#1f9a41" />
+        </linearGradient>
+        <linearGradient id="trash-lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3ccf63" />
+          <stop offset="1" stopColor="#17863a" />
+        </linearGradient>
+        <filter id="trash-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#0b5a22" floodOpacity="0.3" />
+        </filter>
+        {TASK_ROWS.map(({ y, a, b }) => (
+          <linearGradient key={y} id={`tasks-dot-${y}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={a} />
+            <stop offset="1" stopColor={b} />
+          </linearGradient>
+        ))}
+        <linearGradient id="lead-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7a78ff" />
+          <stop offset="1" stopColor="#3a35c8" />
+        </linearGradient>
+        <linearGradient id="lead-gold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e0a000" />
+          <stop offset="0.35" stopColor="#fff2a8" />
+          <stop offset="0.6" stopColor="#ffd23f" />
+          <stop offset="1" stopColor="#c98700" />
+        </linearGradient>
+        <linearGradient id="lead-base" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5a3d1e" />
+          <stop offset="1" stopColor="#2e1d0c" />
+        </linearGradient>
+        <filter id="lead-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#150f5c" floodOpacity="0.5" />
+        </filter>
+        <linearGradient id="prob-red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff7a6e" />
+          <stop offset="1" stopColor="#e3201a" />
+        </linearGradient>
+        <filter id="prob-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#8a0d08" floodOpacity="0.28" />
+        </filter>
+      </defs>
+    </svg>
   );
 }

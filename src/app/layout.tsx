@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { AppIconDefs } from "@/components/ui/appIconArt";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
@@ -30,6 +31,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body>
+        <AppIconDefs />
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>
     </html>
