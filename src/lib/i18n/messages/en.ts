@@ -245,7 +245,7 @@ export const en = {
     moreDetails: "More details (optional)",
     category: "Category",
     location: "Location",
-    locationPlaceholder: "e.g. Building B, stairs",
+    locationPlaceholder: "e.g. garage, stairwell",
     selectedPhoto: "Selected photo",
     changePhoto: "Change photo",
     addPhoto: "Add a photo",

@@ -237,7 +237,7 @@ export const hu: Messages = {
     moreDetails: "További részletek (nem kötelező)",
     category: "Kategória",
     location: "Helyszín",
-    locationPlaceholder: "pl. B épület, lépcsőház",
+    locationPlaceholder: "pl. garázs, lépcsőház",
     selectedPhoto: "Kiválasztott fotó",
     changePhoto: "Másik fotó",
     addPhoto: "Fotó hozzáadása",
