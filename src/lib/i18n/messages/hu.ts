@@ -98,10 +98,6 @@ export const hu: Messages = {
     rules: {
       bookADay: "Foglalj napot, amikor vendégeid jönnek",
       householdsPerDay: (n) => (n > 1 ? `naponta legfeljebb ${n} háztartás` : "naponta egy háztartás"),
-      open: (from, to) => `Nyitva ${from}–${to}`,
-      slots: (duration) => `${duration} idősávok`,
-      householdsAtOnce: (n) => (n > 1 ? `egyszerre legfeljebb ${n} háztartás` : "egyszerre egy háztartás"),
-      slotsPerDay: (n) => `fejenként napi ${n} idősáv`,
     },
     pickDayToBook: "Válassz egy napot a foglaláshoz.",
     pickDayForSlots: "Válassz egy napot az idősávok megtekintéséhez és a foglaláshoz.",

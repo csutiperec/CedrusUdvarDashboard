@@ -82,22 +82,12 @@ export async function AmenitySchedule({
   const events = byDay(bookings, userId, wholeDay, t);
   const name = t.amenities.names[amenityId];
   const r = t.amenities.rules;
-
-  const rules = wholeDay
-    ? [
-        r.bookADay,
-        r.householdsPerDay(amenity.capacity),
-      ]
-    : [
-        r.open(amenity.opens_at.slice(0, 5), amenity.closes_at.slice(0, 5)),
-        r.slots(t.amenities.duration(amenity.slot_minutes)),
-        r.householdsAtOnce(amenity.capacity),
-        r.slotsPerDay(amenity.max_slots_per_day),
-      ];
+  // Slot-based amenities (grill) show no rules line; the calendar says enough.
+  const subtitle = wholeDay ? [r.bookADay, r.householdsPerDay(amenity.capacity)].join(" · ") : undefined;
 
   return (
     <div className={`${calendar.page} window`} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
-      <PageHeader app={amenityId} title={name} subtitle={rules.join(" · ")} />
+      <PageHeader app={amenityId} title={name} subtitle={subtitle} />
       <CalendarToolbar view={view} date={date} views={VIEWS} hrefFor={hrefFor} />
 
       {view === "month" && (

@@ -101,10 +101,6 @@ export const en = {
     rules: {
       bookADay: "Book a day when you have people over",
       householdsPerDay: (n: number) => (n > 1 ? `up to ${n} households a day` : "one household a day"),
-      open: (from: string, to: string) => `Open ${from}–${to}`,
-      slots: (duration: string) => `${duration} slots`,
-      householdsAtOnce: (n: number) => (n > 1 ? `up to ${n} households at once` : "one household at a time"),
-      slotsPerDay: (n: number) => `${n} slot${n === 1 ? "" : "s"} a day each`,
     },
     pickDayToBook: "Pick a day to book it.",
     pickDayForSlots: "Pick a day to see its slots and book.",
