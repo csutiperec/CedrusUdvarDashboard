@@ -77,7 +77,7 @@ export function ProblemItem({
 
 
   return (
-    <li className={styles.row}>
+    <li className={styles.row} id={`problem-${problem.id}`}>
       <AppIcon icon={ProblemFillIcon} tint={category.tint} size={34} />
 
       <div className={styles.rowMain}>

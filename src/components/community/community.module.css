@@ -717,3 +717,19 @@
   background: var(--fill);
   outline: none;
 }
+
+/* Rows opened from an Overview card: clear the top bar, flash briefly. */
+.row[id] {
+  scroll-margin-top: calc(var(--topbar-height) + 24px);
+}
+
+.row:target {
+  animation: targetFlash 1.6s var(--ease);
+}
+
+@keyframes targetFlash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}

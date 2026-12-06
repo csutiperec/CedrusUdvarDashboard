@@ -56,15 +56,29 @@ function Widget({
   );
 }
 
-function Row({ lead, title, detail, trailing }: { lead?: ReactNode; title: string; detail?: string; trailing?: ReactNode }) {
+function Row({
+  href,
+  lead,
+  title,
+  detail,
+  trailing,
+}: {
+  href: string;
+  lead?: ReactNode;
+  title: string;
+  detail?: string;
+  trailing?: ReactNode;
+}) {
   return (
-    <li className={styles.row}>
-      {lead}
-      <span className={styles.rowText}>
-        <span className={styles.rowTitle}>{title}</span>
-        {detail && <span className={styles.rowDetail}>{detail}</span>}
-      </span>
-      {trailing && <span className={styles.rowTrailing}>{trailing}</span>}
+    <li className={styles.item}>
+      <Link href={href} className={styles.row}>
+        {lead}
+        <span className={styles.rowText}>
+          <span className={styles.rowTitle}>{title}</span>
+          {detail && <span className={styles.rowDetail}>{detail}</span>}
+        </span>
+        {trailing && <span className={styles.rowTrailing}>{trailing}</span>}
+      </Link>
     </li>
   );
 }
@@ -124,6 +138,7 @@ export default async function OverviewPage() {
             {openTasks.slice(0, 6).map((task) => (
               <Row
                 key={task.id}
+                href={`/tasks#task-${task.id}`}
                 lead={<span className={styles.ring} />}
                 title={task.title}
                 detail={nameOf(task.creator?.full_name, task.created_by)}
@@ -148,6 +163,7 @@ export default async function OverviewPage() {
           {rota.slice(0, 6).map((job) => (
             <Row
               key={`${job.date}/${job.kind}`}
+              href={`/trash?view=day&date=${job.date}`}
               lead={<span className={`${styles.bar} ${job.duty ? "" : styles.barOpen}`} />}
               title={t.trash.labels[job.label] ?? job.label}
               detail={t.trash.when(t.trash.task[job.kind], relativeDay(job.date, locale), job.kind === "out")}
@@ -169,6 +185,7 @@ export default async function OverviewPage() {
             {pool.slice(0, 3).map((b) => (
               <Row
                 key={b.id}
+                href={`/pool?view=day&date=${localDateKey(new Date(b.starts_at))}`}
                 lead={<span className={styles.bar} style={{ background: "var(--cyan)" }} />}
                 title={bookingDay(b.starts_at)}
                 detail={b.guests ? t.amenities.guests(b.guests) : t.amenities.allDay}
@@ -192,6 +209,7 @@ export default async function OverviewPage() {
             {grill.slice(0, 3).map((b) => (
               <Row
                 key={b.id}
+                href={`/grill?view=day&date=${localDateKey(new Date(b.starts_at))}`}
                 lead={<span className={styles.bar} style={{ background: "var(--orange)" }} />}
                 title={bookingDay(b.starts_at)}
                 detail={`${formatTime(b.starts_at)}–${formatTime(b.ends_at)}`}
@@ -215,6 +233,7 @@ export default async function OverviewPage() {
             {board.slice(0, 3).map((r, i) => (
               <Row
                 key={r.user_id}
+                href="/leaderboard"
                 lead={<span className={styles.place1}>{i + 1}</span>}
                 title={nameOf(r.full_name, r.user_id)}
                 trailing={o.pointsBadge(r.total_points)}
@@ -251,6 +270,7 @@ export default async function OverviewPage() {
               return (
                 <Row
                   key={p.id}
+                  href={`/problems#problem-${p.id}`}
                   lead={<span className={styles.dot} style={{ background: category.tint }} />}
                   title={p.title}
                   detail={`${t.problems.status[p.status]} · ${t.problems.categories[p.category]}`}

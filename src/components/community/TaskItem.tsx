@@ -107,7 +107,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
   }
 
   return (
-    <li className={styles.row}>
+    <li className={styles.row} id={`task-${task.id}`}>
       <div className={styles.points} aria-label={t.common.points(task.points)}>
         <span className={styles.pointsValue}>{task.points}</span>
         <span className={styles.pointsUnit}>{t.common.pts}</span>

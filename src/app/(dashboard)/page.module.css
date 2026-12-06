@@ -50,6 +50,8 @@
 }
 
 .widgetHead {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -59,8 +61,26 @@
   transition: filter 0.15s var(--ease);
 }
 
-.widgetHead:hover {
-  filter: brightness(0.98);
+/* Hovering the header darkens an inset rounded plate, as on iCloud.com. */
+.widgetHead::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 16px;
+  background: rgba(0, 30, 80, 0.06);
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+
+.widgetHead:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .widgetHead::before {
+    background: rgba(255, 255, 255, 0.07);
+  }
 }
 
 .widgetTitles {
@@ -123,14 +143,29 @@
   column-rule: 0.5px solid var(--separator);
 }
 
-.row {
+.item {
   break-inside: avoid;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+/* Each row opens its item; the hover plate bleeds a little past the text. */
+.row {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 8px 0;
-  border-bottom: 0.5px solid var(--separator);
+  margin: 2px -10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  transition: background 0.15s var(--ease);
+}
+
+.row:hover {
+  background: var(--fill);
+}
+
+.row:active {
+  background: var(--fill-strong);
 }
 
 .rowText {
