@@ -67,14 +67,123 @@ export const en = {
     account: "Account",
     names: { en: "English", hu: "Magyar" },
     nativeHint: { en: "English", hu: "Hungarian" },
+    privacy: "Privacy policy",
+    dataDeletion: "Deleting your data",
+    deleteAccount: "Delete my account",
+    deleteAccountFootnote:
+      "Permanently deletes your profile, bookings, trash sign-ups, tasks you created, your points and your problem reports with their photos.",
+    deleteConfirm: "Delete everything for good?",
+    deleteConfirmButton: "Delete",
+    deleting: "Deleting…",
+    deleteFailed: "Your account couldn't be deleted. Please try again, or ask us and we'll do it for you.",
   },
   login: {
     title: "Sign in",
     subtitle: "Pool, grill and trash schedules for residents.",
     failed: "Sign-in didn't complete. Please try again.",
-    fineprint: "We only use your Facebook name and profile picture.",
+    fineprint: "We only get your name, profile picture and email address from Facebook.",
     connecting: "Connecting…",
     continueWithFacebook: "Continue with Facebook",
+    deleted: "Your account and data have been deleted.",
+  },
+  legal: {
+    privacyTitle: "Privacy policy",
+    deletionTitle: "Deleting your data",
+    lastUpdated: (date: string) => `Last updated ${date}`,
+    backToApp: "Back to Cédrus Udvar",
+    privacyIntro:
+      "Cédrus Udvar is a private dashboard for the residents of the Cédrus Udvar residential community: pool and grill bookings, the bin rota, community tasks and problem reports. It is run by {operator}, who is responsible for your data. This page explains what the app stores about you and why.",
+    privacy: [
+      {
+        title: "What we collect",
+        items: [
+          "From Facebook, when you sign in: your name, profile picture, email address and your Facebook account ID for this app. We ask for nothing else, and we never post to Facebook for you.",
+          "What you add in the app: pool days and grill slots you book (date or time, number of guests, optional note), bin duties you sign up for and complete, community tasks you create, claim or complete (with any notes), points you earn, and problems you report (title, description, category, location and an optional photo).",
+          "Technical data: a sign-in cookie that keeps you logged in and a cookie that remembers your language. Our hosting providers keep short-lived server logs (such as IP address and browser type) for security.",
+        ],
+      },
+      {
+        title: "How we use it",
+        paragraphs: [
+          "Only to run the dashboard: to sign you in, show who has booked what, keep the bin rota and the leaderboard, and let residents follow up on tasks and problems. There are no ads, no analytics or tracking, and we don't sell or share your data for marketing.",
+          "We process your data to provide the service you signed up for (GDPR Article 6(1)(b)) and, for security logs, in our legitimate interest in keeping the app safe (Article 6(1)(f)).",
+        ],
+      },
+      {
+        title: "Who can see it",
+        paragraphs: [
+          "Other signed-in residents can see your name and profile picture next to your bookings, bin duties, tasks, points and problem reports, including any notes and photos you add. Nothing is visible to people who aren't signed in.",
+        ],
+      },
+      {
+        title: "Service providers",
+        items: [
+          "Supabase stores the database, sign-in accounts and photos, on servers in the EU (Ireland).",
+          "Vercel hosts the website.",
+          "Meta (Facebook) provides the sign-in.",
+        ],
+        paragraphs: ["They process data only on our behalf and under their own data protection terms."],
+      },
+      {
+        title: "How long we keep it",
+        paragraphs: [
+          "As long as you have an account. When you delete your account, your data is removed straight away; server logs expire on their own within a few weeks.",
+        ],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "You can ask to see, correct, export or delete your data, or object to how we use it, by messaging {operator} on Facebook. You can delete your account yourself at any time; see Deleting your data. If you think we've mishandled your data, you can complain to the Hungarian data protection authority (NAIH, naih.hu).",
+        ],
+      },
+      {
+        title: "Changes",
+        paragraphs: [
+          "If this policy changes, we'll update this page and the date at the top.",
+        ],
+      },
+      {
+        title: "Contact",
+        paragraphs: ["{operator}, on Facebook or in person."],
+      },
+    ],
+    deletionIntro:
+      "You can delete your Cédrus Udvar account and everything it stores about you at any time, in one of these ways.",
+    deletion: [
+      {
+        title: "Delete it yourself in the app",
+        items: [
+          "Sign in to Cédrus Udvar with Facebook.",
+          "Open Settings (the gear in the top bar).",
+          "Tap Delete my account, then confirm.",
+        ],
+        paragraphs: ["Your data is deleted immediately and you're signed out."],
+      },
+      {
+        title: "Ask us to delete it",
+        paragraphs: [
+          "Message {operator} on Facebook (or ask in person) and say you want your Cédrus Udvar data deleted. We'll delete your account within 30 days, usually much sooner, and confirm when it's done.",
+        ],
+      },
+      {
+        title: "What gets deleted",
+        items: [
+          "Your profile: name, profile picture, email address and Facebook ID.",
+          "Your pool and grill bookings and bin duty sign-ups.",
+          "Community tasks you created, and all the points you earned.",
+          "Problems you reported, including their photos.",
+        ],
+        paragraphs: [
+          "Tasks other residents created stay, but no longer show you as the one who claimed or checked them. Server logs expire on their own within a few weeks.",
+        ],
+      },
+      {
+        title: "Removing the app from Facebook",
+        paragraphs: [
+          "You can also stop Cédrus Udvar from receiving your Facebook info: on Facebook go to Settings & privacy › Settings › Apps and websites, choose Cédrus Udvar and tap Remove. This stops future sharing but doesn't delete what the app already stores, so please also use one of the options above.",
+        ],
+      },
+    ],
   },
   calendar: {
     views: { day: "Day", week: "Week", month: "Month", list: "List" },

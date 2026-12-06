@@ -65,14 +65,123 @@ export const hu: Messages = {
     account: "Fiók",
     names: { en: "English", hu: "Magyar" },
     nativeHint: { en: "angol", hu: "magyar" },
+    privacy: "Adatvédelmi tájékoztató",
+    dataDeletion: "Adataid törlése",
+    deleteAccount: "Fiókom törlése",
+    deleteAccountFootnote:
+      "Véglegesen törli a profilodat, a foglalásaidat, a kukás vállalásaidat, az általad létrehozott feladatokat, a pontjaidat és a bejelentett problémáidat a fotókkal együtt.",
+    deleteConfirm: "Biztosan végleg törölsz mindent?",
+    deleteConfirmButton: "Törlés",
+    deleting: "Törlés…",
+    deleteFailed: "Nem sikerült törölni a fiókodat. Próbáld újra, vagy szólj nekünk, és megtesszük helyetted.",
   },
   login: {
     title: "Bejelentkezés",
     subtitle: "Medence-, grill- és kukabeosztás a lakóknak.",
     failed: "A bejelentkezés nem sikerült. Kérjük, próbáld újra.",
-    fineprint: "Csak a Facebook-neved és a profilképed használjuk.",
+    fineprint: "A Facebooktól csak a nevedet, a profilképedet és az e-mail-címedet kapjuk meg.",
     connecting: "Kapcsolódás…",
     continueWithFacebook: "Folytatás Facebookkal",
+    deleted: "A fiókodat és az adataidat töröltük.",
+  },
+  legal: {
+    privacyTitle: "Adatvédelmi tájékoztató",
+    deletionTitle: "Adataid törlése",
+    lastUpdated: (date: string) => `Utoljára frissítve: ${date}`,
+    backToApp: "Vissza a Cédrus Udvarhoz",
+    privacyIntro:
+      "A Cédrus Udvar a Cédrus Udvar lakópark lakóinak zárt irányítópultja: medence- és grillfoglalás, kukabeosztás, közösségi feladatok és problémabejelentések. Üzemeltetője és az adataid kezelője: {operator}. Ez az oldal leírja, mit tárol rólad az alkalmazás, és miért.",
+    privacy: [
+      {
+        title: "Milyen adatokat gyűjtünk",
+        items: [
+          "A Facebooktól, amikor bejelentkezel: a neved, a profilképed, az e-mail-címed és az alkalmazáshoz tartozó Facebook-azonosítód. Mást nem kérünk, és soha nem posztolunk helyetted a Facebookra.",
+          "Amit az alkalmazásban megadsz: a lefoglalt medencés napok és grillidőpontok (dátum vagy időpont, vendégek száma, opcionális megjegyzés), a vállalt és elvégzett kukás feladatok, az általad létrehozott, vállalt vagy elvégzett közösségi feladatok (a megjegyzésekkel együtt), a szerzett pontok, valamint a bejelentett problémák (cím, leírás, kategória, helyszín és opcionális fotó).",
+          "Technikai adatok: egy süti, amely bejelentkezve tart, és egy, amely megjegyzi a választott nyelvet. Tárhelyszolgáltatóink biztonsági célból rövid ideig szervernaplót vezetnek (például IP-cím, böngésző típusa).",
+        ],
+      },
+      {
+        title: "Mire használjuk",
+        paragraphs: [
+          "Kizárólag az irányítópult működtetésére: a bejelentkezéshez, annak megmutatásához, ki mit foglalt, a kukabeosztás és a ranglista vezetéséhez, valamint a feladatok és problémák nyomon követéséhez. Nincs reklám, nincs analitika vagy követés, és nem adjuk el, nem adjuk át az adataidat marketingcélra.",
+          "Az adataidat az általad igénybe vett szolgáltatás nyújtásához kezeljük (GDPR 6. cikk (1) b) pont), a biztonsági naplókat pedig az alkalmazás biztonságához fűződő jogos érdekünk alapján (6. cikk (1) f) pont).",
+        ],
+      },
+      {
+        title: "Ki láthatja",
+        paragraphs: [
+          "A többi bejelentkezett lakó látja a nevedet és a profilképedet a foglalásaid, kukás vállalásaid, feladataid, pontjaid és problémabejelentéseid mellett, a hozzáadott megjegyzésekkel és fotókkal együtt. Bejelentkezés nélkül senki nem lát semmit.",
+        ],
+      },
+      {
+        title: "Szolgáltatók",
+        items: [
+          "A Supabase tárolja az adatbázist, a fiókokat és a fotókat, az EU-ban (Írország) található szervereken.",
+          "A Vercel üzemelteti a weboldalt.",
+          "A Meta (Facebook) biztosítja a bejelentkezést.",
+        ],
+        paragraphs: ["Ők csak a megbízásunkból, a saját adatvédelmi feltételeik szerint kezelik az adatokat."],
+      },
+      {
+        title: "Meddig őrizzük",
+        paragraphs: [
+          "Amíg van fiókod. Ha törlöd a fiókodat, az adataid azonnal törlődnek; a szervernaplók néhány héten belül maguktól lejárnak.",
+        ],
+      },
+      {
+        title: "Jogaid",
+        paragraphs: [
+          "Kérheted, hogy betekinthess az adataidba, kijavítsuk, kiadjuk vagy töröljük őket, illetve tiltakozhatsz a kezelésük ellen; ehhez írj {operator} részére a Facebookon. A fiókodat bármikor magad is törölheted, lásd: Adataid törlése. Ha úgy érzed, megsértettük a jogaidat, panaszt tehetsz a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH, naih.hu).",
+        ],
+      },
+      {
+        title: "Változások",
+        paragraphs: [
+          "Ha a tájékoztató változik, frissítjük ezt az oldalt és a fenti dátumot.",
+        ],
+      },
+      {
+        title: "Kapcsolat",
+        paragraphs: ["{operator}, a Facebookon vagy személyesen."],
+      },
+    ],
+    deletionIntro:
+      "A Cédrus Udvar-fiókodat és mindent, amit rólad tárol, bármikor törölheted az alábbi módok egyikével.",
+    deletion: [
+      {
+        title: "Töröld magad az alkalmazásban",
+        items: [
+          "Jelentkezz be a Cédrus Udvarba Facebookkal.",
+          "Nyisd meg a Beállításokat (fogaskerék a felső sávban).",
+          "Koppints a Fiókom törlése gombra, majd erősítsd meg.",
+        ],
+        paragraphs: ["Az adataid azonnal törlődnek, és kijelentkeztetünk."],
+      },
+      {
+        title: "Kérd tőlünk a törlést",
+        paragraphs: [
+          "Írj {operator} részére a Facebookon (vagy szólj személyesen), hogy töröljük a Cédrus Udvar-adataidat. 30 napon belül, általában jóval hamarabb töröljük a fiókodat, és jelezzük, ha megtörtént.",
+        ],
+      },
+      {
+        title: "Mi törlődik",
+        items: [
+          "A profilod: név, profilkép, e-mail-cím és Facebook-azonosító.",
+          "A medence- és grillfoglalásaid és a kukás vállalásaid.",
+          "Az általad létrehozott közösségi feladatok és az összes megszerzett pontod.",
+          "Az általad bejelentett problémák, a fotóikkal együtt.",
+        ],
+        paragraphs: [
+          "A más lakók által létrehozott feladatok megmaradnak, de már nem jelennek meg veled mint vállalóval vagy ellenőrzővel. A szervernaplók néhány héten belül maguktól lejárnak.",
+        ],
+      },
+      {
+        title: "Az alkalmazás eltávolítása a Facebookról",
+        paragraphs: [
+          "Azt is megakadályozhatod, hogy a Cédrus Udvar további adatokat kapjon a Facebooktól: a Facebookon válaszd a Beállítások és adatvédelem › Beállítások › Alkalmazások és weboldalak menüt, válaszd a Cédrus Udvart, majd az Eltávolítás gombot. Ez leállítja a további adatmegosztást, de nem törli azt, amit az alkalmazás már tárol, ezért használd a fenti módok egyikét is.",
+        ],
+      },
+    ],
   },
   calendar: {
     views: { day: "Nap", week: "Hét", month: "Hónap", list: "Lista" },

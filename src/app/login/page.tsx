@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { LOCALES } from "@/lib/i18n/config";
 import { setLocale } from "@/lib/i18n/actions";
@@ -13,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; deleted?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, deleted } = await searchParams;
   const { locale, t } = await getI18n();
 
   return (
@@ -24,6 +25,11 @@ export default async function LoginPage({
         <AppIcon app="cedar" size={84} className={styles.appIcon} />
         <h1 className={styles.title}>{t.app.name}</h1>
         <p className={styles.subtitle}>{t.login.subtitle}</p>
+        {deleted && (
+          <p className={styles.notice} role="status">
+            {t.login.deleted}
+          </p>
+        )}
         <FacebookButton next={next} />
         {error && (
           <p className={styles.error} role="alert">
@@ -49,6 +55,11 @@ export default async function LoginPage({
             </button>
           ))}
         </form>
+        <p className={styles.legal}>
+          <Link href="/privacy">{t.legal.privacyTitle}</Link>
+          <span aria-hidden> · </span>
+          <Link href="/data-deletion">{t.legal.deletionTitle}</Link>
+        </p>
       </div>
     </main>
   );
