@@ -3,8 +3,8 @@ import type { Messages } from "./en";
 /** Hungarian UI text. Same shape as en.ts. Nouns after a number stay singular ("3 vendég"). */
 export const hu: Messages = {
   app: {
-    name: "Cedrus Udvar",
-    description: "A Cedrus Udvar lakóinak irányítópultja: medence-, grill- és kukabeosztás.",
+    name: "Cédrus Udvar",
+    description: "A Cédrus Udvar lakóinak irányítópultja: medence-, grill- és kukabeosztás.",
   },
   common: {
     you: "Te",
@@ -152,7 +152,7 @@ export const hu: Messages = {
   },
   tasks: {
     title: "Feladatok",
-    subtitle: "Segíts a Cedrus Udvarban, és gyűjts közösségi pontokat.",
+    subtitle: "Segítsd és gyűjts közösségi pontokat.",
     newTask: "Új feladat",
     post: "Közzététel",
     titlePlaceholder: "Mit kell megcsinálni?",

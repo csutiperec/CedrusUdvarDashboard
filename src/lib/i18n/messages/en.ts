@@ -5,8 +5,8 @@
  */
 export const en = {
   app: {
-    name: "Cedrus Udvar",
-    description: "Residents' dashboard for Cedrus Udvar: pool, grill and trash schedules.",
+    name: "Cédrus Udvar",
+    description: "Residents' dashboard for Cédrus Udvar: pool, grill and trash schedules.",
   },
   common: {
     you: "You",
@@ -157,7 +157,7 @@ export const en = {
   },
   tasks: {
     title: "Tasks",
-    subtitle: "Help out around Cedrus Udvar and earn community points.",
+    subtitle: "Help out around Cédrus Udvar and earn community points.",
     newTask: "New task",
     post: "Post",
     titlePlaceholder: "What needs doing?",

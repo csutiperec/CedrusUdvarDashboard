@@ -1,6 +1,6 @@
-# Cedrus Udvar Dashboard
+# Cédrus Udvar Dashboard
 
-Residents' dashboard for Cedrus Udvar: sign in with Facebook, then book the pool or grill, check the trash rota, earn community points for helping out, and report problems.
+Residents' dashboard for Cédrus Udvar: sign in with Facebook, then book the pool or grill, check the trash rota, earn community points for helping out, and report problems.
 
 - **Frontend:** Next.js 15 (App Router, TypeScript), plain CSS modules with Apple-style design tokens (light and dark).
 - **Backend:** Supabase (Postgres + Auth, Facebook provider).
