@@ -258,15 +258,6 @@ export function CommunityFillIcon(props: IconProps) {
   );
 }
 
-/** A cedar, for the Cedrus Udvar app icon. */
-export function CedarFillIcon(props: IconProps) {
-  return (
-    <svg {...filled(props)}>
-      <path d="M12 1.8 7.3 7.6h2.4L5.6 12.4h2.8L3.6 18h7.2v4h2.4v-4h7.2l-4.8-5.6h2.8l-4.1-4.8h2.4L12 1.8Z" />
-    </svg>
-  );
-}
-
 export function GearIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -285,64 +276,6 @@ export function GearFillIcon(props: IconProps) {
         d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9L10.3 2ZM12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"
         transform="translate(0 1)"
       />
-    </svg>
-  );
-}
-
-/** Reminders-style list: coloured rings and grey lines. Fixed colours, for a white icon tile. */
-export function RemindersArt({ size = 22 }: IconProps) {
-  const rows = [
-    { y: 6, ring: "#0a84ff" },
-    { y: 12, ring: "#ff3b30" },
-    { y: 18, ring: "#ff9500" },
-  ];
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      {rows.map(({ y, ring }) => (
-        <g key={y}>
-          <circle cx="5" cy={y} r="2.3" fill="#fff" stroke={ring} strokeWidth="1.5" />
-          <circle cx="5" cy={y} r="1.05" fill={ring} />
-          <rect x="9.5" y={y - 0.55} width="12" height="1.1" rx="0.55" fill="#c7c7cc" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/** Warning triangle with a white "!" drawn in, for a white icon tile. */
-export function WarningArt({ size = 22 }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <defs>
-        <linearGradient id="warn-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff6b5f" />
-          <stop offset="1" stopColor="#e8231e" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M10.27 3.5a2 2 0 0 1 3.46 0l8.2 14.5A2 2 0 0 1 20.2 21H3.8a2 2 0 0 1-1.73-3l8.2-14.5Z"
-        fill="url(#warn-fill)"
-      />
-      <rect x="10.95" y="8.2" width="2.1" height="6.7" rx="1.05" fill="#fff" />
-      <circle cx="12" cy="17.3" r="1.2" fill="#fff" />
-    </svg>
-  );
-}
-
-/** Green bin with a darker lid, for a white icon tile. */
-export function BinArt({ size = 22 }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <defs>
-        <linearGradient id="bin-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5ade7c" />
-          <stop offset="1" stopColor="#23a947" />
-        </linearGradient>
-      </defs>
-      <path d="M5.6 8.4h12.8l-.95 11.8A2 2 0 0 1 15.46 22H8.54a2 2 0 0 1-1.99-1.8L5.6 8.4Z" fill="url(#bin-body)" />
-      <path d="M9.5 11.2v7.6M14.5 11.2v7.6" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="3.6" y="5" width="16.8" height="2.6" rx="1.3" fill="#1e8f3c" />
-      <path d="M9.4 5V3.6A1.3 1.3 0 0 1 10.7 2.3h2.6a1.3 1.3 0 0 1 1.3 1.3V5" fill="none" stroke="#1e8f3c" strokeWidth="1.6" />
     </svg>
   );
 }
