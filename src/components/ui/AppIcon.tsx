@@ -6,7 +6,6 @@ import {
   HomeFillIcon,
   PoolFillIcon,
   RemindersArt,
-  SettingsGearArt,
   TrophyFillIcon,
   WarningArt,
 } from "./icons";
@@ -27,9 +26,10 @@ const APPS = {
   tasks: { glyph: RemindersArt, bg: "light", scale: 0.72 },
   leaderboard: { glyph: TrophyFillIcon, bg: "linear-gradient(180deg, #ffe46b, #ffbb00)", scale: 0.6 },
   problems: { glyph: WarningArt, bg: "light", scale: 0.66 },
-  settings: { glyph: SettingsGearArt, bg: "linear-gradient(180deg, #a3a3a9, #6b6b70)", scale: 0.84 },
+  // The real macOS Settings icon (cropped from Peter's screenshot): we're all on Macs.
+  settings: { image: "/icons/settings.png" },
   cedar: { glyph: CedarFillIcon, bg: "linear-gradient(180deg, #6be38a, #17994a)", scale: 0.62 },
-} satisfies Record<string, { glyph: Glyph; bg: string; scale: number }>;
+} satisfies Record<string, { glyph: Glyph; bg: string; scale: number } | { image: string }>;
 
 export type AppKey = keyof typeof APPS;
 
@@ -64,6 +64,21 @@ export function AppIcon(props: AppIconProps) {
   let light = false;
   if ("app" in props) {
     const app = APPS[props.app];
+    if ("image" in app) {
+      return (
+        // A small fixed bitmap; next/image adds nothing here.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={app.image}
+          alt=""
+          width={size}
+          height={size}
+          className={`${styles.icon} ${styles.image} ${props.className ?? ""}`}
+          style={{ "--size": `${size}px` } as React.CSSProperties}
+          aria-hidden
+        />
+      );
+    }
     Glyph = app.glyph;
     light = app.bg === "light";
     background = light ? "" : app.bg;
