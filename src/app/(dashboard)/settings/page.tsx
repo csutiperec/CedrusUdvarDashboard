@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
+import Link from "next/link";
+import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
 import { LanguagePicker } from "@/components/settings/LanguagePicker";
 import styles from "@/components/settings/settings.module.css";
 import { requireUser } from "@/lib/auth";
@@ -44,6 +46,15 @@ export default async function SettingsPage() {
             </li>
           </ul>
         </section>
+
+        <section>
+          <DeleteAccountButton />
+        </section>
+
+        <nav className={styles.links}>
+          <Link href="/privacy">{t.settings.privacy}</Link>
+          <Link href="/data-deletion">{t.settings.dataDeletion}</Link>
+        </nav>
       </div>
     </div>
   );

@@ -90,3 +90,39 @@ li + li .row::before {
   justify-content: center;
   color: var(--red);
 }
+
+/* Delete account confirmation. */
+.confirmText {
+  justify-content: center;
+  text-align: center;
+  font: var(--text-subhead);
+  color: var(--secondary-label);
+}
+
+.confirmButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.confirmButtons .row {
+  justify-content: center;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.error {
+  color: var(--red);
+}
+
+.links {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0 var(--space-4);
+  font: var(--text-footnote);
+}
+
+.links a {
+  color: var(--accent);
+}
