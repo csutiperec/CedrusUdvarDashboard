@@ -28,7 +28,7 @@ export const hu: Messages = {
       "/pool": "Medence",
       "/grill": "Grill",
       "/trash": "Kukák",
-      "/tasks": "Feladatok",
+      "/tasks": "Segítség kell",
       "/leaderboard": "Ranglista",
       "/problems": "Problémák",
       "/settings": "Beállítások",
@@ -151,7 +151,7 @@ export const hu: Messages = {
     },
   },
   tasks: {
-    title: "Feladatok",
+    title: "Segítség kell",
     subtitle: "Segítsd és gyűjts közösségi pontokat.",
     newTask: "Új feladat",
     post: "Közzététel",

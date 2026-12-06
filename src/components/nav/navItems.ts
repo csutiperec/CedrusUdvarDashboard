@@ -28,7 +28,7 @@ export const navItems = [
   { href: "/pool", label: "Pool", group: "Schedules", icon: PoolIcon, iconFill: PoolFillIcon, tint: "var(--cyan)" },
   { href: "/grill", label: "Grill", group: "Schedules", icon: GrillIcon, iconFill: GrillFillIcon, tint: "var(--orange)" },
   { href: "/trash", label: "Trash", group: "Schedules", icon: TrashIcon, iconFill: TrashFillIcon, tint: "var(--green)" },
-  { href: "/tasks", label: "Tasks", group: "Community", icon: TasksIcon, iconFill: TasksFillIcon, tint: "var(--indigo)" },
+  { href: "/tasks", label: "Need help", group: "Community", icon: TasksIcon, iconFill: TasksFillIcon, tint: "var(--indigo)" },
   { href: "/leaderboard", label: "Leaderboard", group: "Community", icon: TrophyIcon, iconFill: TrophyFillIcon, tint: "var(--yellow)" },
   { href: "/problems", label: "Problems", group: "Community", icon: ProblemIcon, iconFill: ProblemFillIcon, tint: "var(--red)" },
 ] as const satisfies ReadonlyArray<{ group: NavGroup } & Record<string, unknown>>;

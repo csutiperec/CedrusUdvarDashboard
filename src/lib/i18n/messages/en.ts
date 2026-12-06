@@ -30,7 +30,7 @@ export const en = {
       "/pool": "Pool",
       "/grill": "Grill",
       "/trash": "Trash",
-      "/tasks": "Tasks",
+      "/tasks": "Need help",
       "/leaderboard": "Leaderboard",
       "/problems": "Problems",
       "/settings": "Settings",
@@ -156,7 +156,7 @@ export const en = {
     } as Record<string, string>,
   },
   tasks: {
-    title: "Tasks",
+    title: "Need help",
     subtitle: "Help out around Cédrus Udvar and earn community points.",
     newTask: "New task",
     post: "Post",
