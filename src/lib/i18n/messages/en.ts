@@ -100,7 +100,6 @@ export const en = {
       minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} min`,
     rules: {
       bookADay: "Book a day when you have people over",
-      householdsPerDay: (n: number) => (n > 1 ? `up to ${n} households a day` : "one household a day"),
     },
     pickDayToBook: "Pick a day to book it.",
     pickDayForSlots: "Pick a day to see its slots and book.",

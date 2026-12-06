@@ -97,7 +97,6 @@ export const hu: Messages = {
     duration: (minutes) => (minutes % 60 === 0 ? `${minutes / 60} órás` : `${minutes} perces`),
     rules: {
       bookADay: "Foglalj napot, amikor vendégeid jönnek",
-      householdsPerDay: (n) => (n > 1 ? `naponta legfeljebb ${n} háztartás` : "naponta egy háztartás"),
     },
     pickDayToBook: "Válassz egy napot a foglaláshoz.",
     pickDayForSlots: "Válassz egy napot az idősávok megtekintéséhez és a foglaláshoz.",

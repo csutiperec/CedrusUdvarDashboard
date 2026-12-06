@@ -82,8 +82,8 @@ export async function AmenitySchedule({
   const events = byDay(bookings, userId, wholeDay, t);
   const name = t.amenities.names[amenityId];
   const r = t.amenities.rules;
-  // Slot-based amenities (grill) show no rules line; the calendar says enough.
-  const subtitle = wholeDay ? [r.bookADay, r.householdsPerDay(amenity.capacity)].join(" · ") : undefined;
+  // Pool shows a one-line hint; the grill shows none.
+  const subtitle = wholeDay ? r.bookADay : undefined;
 
   return (
     <div className={`${calendar.page} window`} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
