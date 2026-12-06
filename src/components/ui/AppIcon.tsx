@@ -2,11 +2,11 @@ import type { ComponentType } from "react";
 import {
   BinArt,
   CedarFillIcon,
-  GearFillIcon,
   GrillFillIcon,
   HomeFillIcon,
   PoolFillIcon,
   RemindersArt,
+  SettingsGearArt,
   TrophyFillIcon,
   WarningArt,
 } from "./icons";
@@ -27,7 +27,7 @@ const APPS = {
   tasks: { glyph: RemindersArt, bg: "light", scale: 0.72 },
   leaderboard: { glyph: TrophyFillIcon, bg: "linear-gradient(180deg, #ffe46b, #ffbb00)", scale: 0.6 },
   problems: { glyph: WarningArt, bg: "light", scale: 0.66 },
-  settings: { glyph: GearFillIcon, bg: "linear-gradient(180deg, #d8dbe1, #8f939b)", scale: 0.66 },
+  settings: { glyph: SettingsGearArt, bg: "linear-gradient(180deg, #a3a3a9, #6b6b70)", scale: 0.84 },
   cedar: { glyph: CedarFillIcon, bg: "linear-gradient(180deg, #6be38a, #17994a)", scale: 0.62 },
 } satisfies Record<string, { glyph: Glyph; bg: string; scale: number }>;
 
