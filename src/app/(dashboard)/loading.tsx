@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./loading.module.css";
 
 /**
@@ -6,8 +9,9 @@ import styles from "./loading.module.css";
  * straight away instead of waiting on Supabase with no feedback.
  */
 export default function Loading() {
+  const { t } = useI18n();
   return (
-    <div className={styles.page} aria-busy="true" aria-label="Loading">
+    <div className={styles.page} aria-busy="true" aria-label={t.common.loading}>
       <div className={`${styles.block} ${styles.title}`} />
       <div className={`${styles.block} ${styles.subtitle}`} />
       <div className={styles.group}>

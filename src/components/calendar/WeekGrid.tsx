@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { formatDay, formatTime, localDateKey, localMinutes } from "@/lib/schedules/time";
 import type { Slot } from "@/lib/schedules/types";
-import { displayName } from "@/components/schedules/Avatar";
+import { displayName } from "@/lib/schedules/types";
+import { capitalize } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 import type { HrefFor } from "./types";
 import styles from "./calendar.module.css";
 
 const HOUR_PX = 52;
 
 /** Calendar's Week view: a time grid with one column per day and a block per slot. */
-export function WeekGrid({
+export async function WeekGrid({
   days,
   slotsByDay,
   opens,
@@ -26,6 +28,7 @@ export function WeekGrid({
   currentUserId: string | null;
   hrefFor: HrefFor;
 }) {
+  const { locale, t } = await getI18n();
   const today = localDateKey();
   const first = Math.floor(opens / 60) * 60;
   const last = Math.ceil(closes / 60) * 60;
@@ -40,7 +43,7 @@ export function WeekGrid({
           <span />
           {days.map((key) => (
             <Link key={key} href={hrefFor("day", key)} scroll={false} className={styles.weekDayHead}>
-              <span className={styles.weekDayName}>{formatDay(key, { weekday: "short" })}</span>
+              <span className={styles.weekDayName}>{capitalize(formatDay(key, locale, { weekday: "short" }))}</span>
               <span className={`${styles.weekDayNumber} ${key === today ? styles.today : ""}`}>{Number(key.slice(8))}</span>
             </Link>
           ))}
@@ -63,7 +66,7 @@ export function WeekGrid({
                 const taken = slot.bookings.length;
                 const mine = slot.bookings.some((b) => b.user_id === currentUserId);
                 const full = taken >= capacity;
-                const names = slot.bookings.map((b) => (b.user_id === currentUserId ? "You" : displayName(b.profile)));
+                const names = slot.bookings.map((b) => (b.user_id === currentUserId ? t.common.you : displayName(b.profile, t.common.resident)));
                 return (
                   <Link
                     key={slot.startsAt}
@@ -79,7 +82,7 @@ export function WeekGrid({
                       .join(" ")}
                     style={{ top: px(start) + 1, height: px(end) - px(start) - 2 }}
                     title={`${formatTime(slot.startsAt)}–${formatTime(slot.endsAt)} · ${
-                      taken ? names.join(", ") : "Available"
+                      taken ? names.join(", ") : t.calendar.available
                     }`}
                   >
                     <span className={styles.blockTime}>{formatTime(slot.startsAt)}</span>
@@ -89,7 +92,7 @@ export function WeekGrid({
                         {names.join(", ")}
                       </span>
                     ) : (
-                      !slot.isPast && <span className={styles.blockFreeLabel}>{full ? "Full" : "Free"}</span>
+                      !slot.isPast && <span className={styles.blockFreeLabel}>{full ? t.calendar.full : t.calendar.free}</span>
                     )}
                   </Link>
                 );

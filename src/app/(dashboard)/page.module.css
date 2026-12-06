@@ -96,15 +96,3 @@ li + li .row::before {
   }
 }
 
-.signOutButton {
-  width: 100%;
-  min-height: 52px;
-  border-radius: var(--radius-group);
-  background: var(--surface);
-  font: var(--text-body);
-  color: var(--red);
-}
-
-.signOutButton:active {
-  background: color-mix(in srgb, var(--surface) 85%, var(--label));
-}

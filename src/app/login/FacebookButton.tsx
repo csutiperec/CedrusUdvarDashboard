@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { FacebookIcon } from "@/components/ui/icons";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./login.module.css";
 
 export function FacebookButton({ next }: { next?: string }) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export function FacebookButton({ next }: { next?: string }) {
     <>
       <button className={styles.facebook} onClick={signIn} disabled={loading}>
         <FacebookIcon size={20} />
-        {loading ? "Connecting…" : "Continue with Facebook"}
+        {loading ? t.login.connecting : t.login.continueWithFacebook}
       </button>
       {error && (
         <p className={styles.error} role="alert">

@@ -164,3 +164,8 @@
     font-weight: 600;
   }
 }
+
+.iconActive {
+  background: var(--fill);
+  color: var(--accent);
+}

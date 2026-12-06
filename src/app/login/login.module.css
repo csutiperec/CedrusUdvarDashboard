@@ -77,3 +77,28 @@
   color: var(--tertiary-label);
   font-size: 12px;
 }
+
+.languages {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.language,
+.languageActive {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font: var(--text-footnote);
+  color: var(--secondary-label);
+}
+
+.language:hover {
+  color: var(--label);
+}
+
+.languageActive {
+  background: var(--fill);
+  color: var(--label);
+  font-weight: 600;
+}

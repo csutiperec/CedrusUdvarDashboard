@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { addDays, addMonths, formatDay, localDateKey, type CalendarView } from "@/lib/schedules/time";
+import { capitalize, type Locale } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 import type { HrefFor } from "./types";
 import styles from "./calendar.module.css";
-
-const LABELS: Record<CalendarView, string> = { day: "Day", week: "Week", month: "Month", list: "List" };
 
 function step(view: CalendarView, date: string, dir: 1 | -1): string {
   if (view === "month") return addMonths(date, dir);
@@ -11,25 +11,25 @@ function step(view: CalendarView, date: string, dir: 1 | -1): string {
   return addDays(date, dir);
 }
 
-function Title({ view, date }: { view: CalendarView; date: string }) {
+function Title({ view, date, locale }: { view: CalendarView; date: string; locale: Locale }) {
+  // Hungarian puts the year first: "2026. december 6."
+  const yearFirst = locale === "hu";
+  const year = formatDay(date, locale, { year: "numeric" });
   if (view === "day") {
+    const day = <strong>{capitalize(formatDay(date, locale, { day: "numeric", month: "long" }))}</strong>;
     return (
       <>
-        <strong>{formatDay(date, { day: "numeric", month: "long" })}</strong>{" "}
-        {formatDay(date, { year: "numeric" })}
-        <span className={styles.titleSub}>{formatDay(date, { weekday: "long" })}</span>
+        {yearFirst ? <>{year} {day}</> : <>{day} {year}</>}
+        <span className={styles.titleSub}>{capitalize(formatDay(date, locale, { weekday: "long" }))}</span>
       </>
     );
   }
-  return (
-    <>
-      <strong>{formatDay(date, { month: "long" })}</strong> {formatDay(date, { year: "numeric" })}
-    </>
-  );
+  const month = <strong>{capitalize(formatDay(date, locale, { month: "long" }))}</strong>;
+  return yearFirst ? <>{year} {month}</> : <>{month} {year}</>;
 }
 
 /** Title, ‹ Today › navigation and the Day/Week/Month switch, like Calendar's toolbar. */
-export function CalendarToolbar({
+export async function CalendarToolbar({
   view,
   date,
   views,
@@ -40,14 +40,15 @@ export function CalendarToolbar({
   views: CalendarView[];
   hrefFor: HrefFor;
 }) {
+  const { locale, t } = await getI18n();
   const today = localDateKey();
   const navigable = view !== "list";
   return (
     <div className={styles.toolbar}>
-      <h2 className={styles.title}>{navigable ? <Title view={view} date={date} /> : <strong>Upcoming</strong>}</h2>
+      <h2 className={styles.title}>{navigable ? <Title view={view} date={date} locale={locale} /> : <strong>{t.calendar.upcoming}</strong>}</h2>
 
       <div className={styles.toolbarControls}>
-        <nav className={styles.segmented} aria-label="Calendar view">
+        <nav className={styles.segmented} aria-label={t.calendar.calendarView}>
           {views.map((v) => (
             <Link
               key={v}
@@ -57,20 +58,20 @@ export function CalendarToolbar({
               className={`${styles.segment} ${v === view ? styles.segmentActive : ""}`}
               aria-current={v === view ? "page" : undefined}
             >
-              {LABELS[v]}
+              {t.calendar.views[v]}
             </Link>
           ))}
         </nav>
 
         {navigable && (
-          <nav className={styles.stepper} aria-label="Move calendar">
-            <Link href={hrefFor(view, step(view, date, -1))} scroll={false} className={styles.stepButton} aria-label="Previous">
+          <nav className={styles.stepper} aria-label={t.calendar.moveCalendar}>
+            <Link href={hrefFor(view, step(view, date, -1))} scroll={false} className={styles.stepButton} aria-label={t.calendar.previous}>
               <Chevron dir="left" />
             </Link>
             <Link href={hrefFor(view, today)} scroll={false} className={styles.todayButton}>
-              Today
+              {t.common.today}
             </Link>
-            <Link href={hrefFor(view, step(view, date, 1))} scroll={false} className={styles.stepButton} aria-label="Next">
+            <Link href={hrefFor(view, step(view, date, 1))} scroll={false} className={styles.stepButton} aria-label={t.calendar.next}>
               <Chevron dir="right" />
             </Link>
           </nav>

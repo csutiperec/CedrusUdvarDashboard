@@ -13,13 +13,16 @@ import {
   type CalendarView,
 } from "@/lib/schedules/time";
 import type { AmenityId, Booking } from "@/lib/schedules/types";
+import { capitalize } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
+import type { Messages } from "@/lib/i18n/messages";
 import { CalendarToolbar } from "@/components/calendar/CalendarToolbar";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { MiniMonth } from "@/components/calendar/MiniMonth";
 import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { hrefBuilder, type CalendarEvent } from "@/components/calendar/types";
 import calendar from "@/components/calendar/calendar.module.css";
-import { displayName } from "./Avatar";
+import { displayName } from "@/lib/schedules/types";
 import { SlotRow } from "./SlotRow";
 import { DayBooking } from "./DayBooking";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -29,20 +32,16 @@ const TINT: Record<AmenityId, string> = { pool: "var(--teal)", grill: "var(--ora
 /** Booked by the whole day ("friends over on the 12th") rather than by time slot. */
 const WHOLE_DAY: Record<AmenityId, boolean> = { pool: true, grill: false };
 
-function hours(minutes: number) {
-  return minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} min`;
-}
-
-function byDay(bookings: Booking[], userId: string | null, wholeDay: boolean): Map<string, CalendarEvent[]> {
+function byDay(bookings: Booking[], userId: string | null, wholeDay: boolean, t: Messages): Map<string, CalendarEvent[]> {
   const map = new Map<string, CalendarEvent[]>();
   for (const b of bookings) {
     const key = localDateKey(new Date(b.starts_at));
     const mine = b.user_id === userId;
     const list = map.get(key) ?? [];
-    const title = mine ? "You" : displayName(b.profile);
+    const title = mine ? t.common.you : displayName(b.profile, t.common.resident);
     list.push(
       wholeDay
-        ? { id: b.id, title, subtitle: b.guests ? `${b.guests} guest${b.guests > 1 ? "s" : ""}` : (b.note ?? undefined), mine }
+        ? { id: b.id, title, subtitle: b.guests ? t.amenities.guests(b.guests) : (b.note ?? undefined), mine }
         : { id: b.id, time: formatTime(b.starts_at), title, mine },
     );
     map.set(key, list);
@@ -59,6 +58,7 @@ export async function AmenitySchedule({
   view?: string;
   date?: string;
 }) {
+  const { locale, t } = await getI18n();
   const today = localDateKey();
   const wholeDay = WHOLE_DAY[amenityId];
   const VIEWS: CalendarView[] = wholeDay ? ["day", "month"] : ["day", "week", "month"];
@@ -79,29 +79,31 @@ export async function AmenitySchedule({
     view === "day" ? mePromise.then((p) => (p ? getMyUpcomingBookings(amenityId, p.id) : [])) : Promise.resolve([]),
   ]);
   const userId = me?.id ?? null;
-  const events = byDay(bookings, userId, wholeDay);
+  const events = byDay(bookings, userId, wholeDay, t);
+  const name = t.amenities.names[amenityId];
+  const r = t.amenities.rules;
 
   const rules = wholeDay
     ? [
-        "Book a day when you have people over",
-        amenity.capacity > 1 ? `up to ${amenity.capacity} households a day` : "one household a day",
+        r.bookADay,
+        r.householdsPerDay(amenity.capacity),
       ]
     : [
-    `Open ${amenity.opens_at.slice(0, 5)}–${amenity.closes_at.slice(0, 5)}`,
-    `${hours(amenity.slot_minutes)} slots`,
-    amenity.capacity > 1 ? `up to ${amenity.capacity} households at once` : "one household at a time",
-    `${amenity.max_slots_per_day} slot${amenity.max_slots_per_day > 1 ? "s" : ""} a day each`,
-  ];
+        r.open(amenity.opens_at.slice(0, 5), amenity.closes_at.slice(0, 5)),
+        r.slots(t.amenities.duration(amenity.slot_minutes)),
+        r.householdsAtOnce(amenity.capacity),
+        r.slotsPerDay(amenity.max_slots_per_day),
+      ];
 
   return (
     <div className={calendar.page} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
-      <PageHeader title={amenity.name} subtitle={rules.join(" · ")} />
+      <PageHeader title={name} subtitle={rules.join(" · ")} />
       <CalendarToolbar view={view} date={date} views={VIEWS} hrefFor={hrefFor} />
 
       {view === "month" && (
         <>
           <MonthGrid date={date} events={events} hrefFor={hrefFor} />
-          <p className={calendar.hint}>{wholeDay ? "Pick a day to book it." : "Pick a day to see its slots and book."}</p>
+          <p className={calendar.hint}>{wholeDay ? t.amenities.pickDayToBook : t.amenities.pickDayForSlots}</p>
         </>
       )}
 
@@ -116,7 +118,7 @@ export async function AmenitySchedule({
             currentUserId={userId}
             hrefFor={hrefFor}
           />
-          <p className={calendar.hint}>Pick a slot to book it.</p>
+          <p className={calendar.hint}>{t.amenities.pickSlot}</p>
         </>
       )}
 
@@ -126,20 +128,20 @@ export async function AmenitySchedule({
             <MiniMonth date={date} events={events} hrefFor={hrefFor} />
             {mine.length > 0 && (
               <section className={styles.section}>
-                <h3 className={styles.sectionHeader}>Your bookings</h3>
+                <h3 className={styles.sectionHeader}>{t.amenities.yourBookings}</h3>
                 <ul className={styles.group}>
                   {mine.map((b) => {
                     const key = localDateKey(new Date(b.starts_at));
                     return (
                       <li key={b.id} className={styles.row}>
                         <div className={styles.rowMain}>
-                          <span className={styles.rowTitle}>{relativeDay(key)}</span>
+                          <span className={styles.rowTitle}>{relativeDay(key, locale)}</span>
                           <span className={styles.rowSubtitle}>
-                            {wholeDay ? (b.guests ? `${b.guests} guest${b.guests > 1 ? "s" : ""}` : "All day") : `${formatTime(b.starts_at)} – ${formatTime(b.ends_at)}`}
+                            {wholeDay ? (b.guests ? t.amenities.guests(b.guests) : t.amenities.allDay) : `${formatTime(b.starts_at)} – ${formatTime(b.ends_at)}`}
                           </span>
                         </div>
                         <Link className={styles.link} href={hrefFor("day", key)}>
-                          View
+                          {t.amenities.view}
                         </Link>
                       </li>
                     );
@@ -151,7 +153,7 @@ export async function AmenitySchedule({
 
           <section className={calendar.dayMain}>
             <h3 className={styles.sectionHeader}>
-              {date === today ? "Today" : formatDay(date)}
+              {date === today ? t.common.today : capitalize(formatDay(date, locale))}
             </h3>
             {wholeDay ? (
               <DayBooking
@@ -174,11 +176,11 @@ export async function AmenitySchedule({
                   ))}
                 </ul>
                 {date < today ? (
-                  <p className={styles.footnote}>This day has passed.</p>
+                  <p className={styles.footnote}>{t.amenities.dayPassed}</p>
                 ) : (
                   date === today &&
                   buildSlots(amenity, date, []).every((s) => s.isPast) && (
-                    <p className={styles.footnote}>{amenity.name} is closed for today. Pick another day.</p>
+                    <p className={styles.footnote}>{t.amenities.closedToday(name)}</p>
                   )
                 )}
               </>

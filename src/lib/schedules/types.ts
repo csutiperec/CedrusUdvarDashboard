@@ -16,6 +16,11 @@ export interface Person {
   avatar_url: string | null;
 }
 
+/** The person's name, or `fallback` ("Resident" in the viewer's language). */
+export function displayName(person: Person | null | undefined, fallback: string): string {
+  return person?.full_name?.trim() || fallback;
+}
+
 export interface Booking {
   id: string;
   amenity_id: AmenityId;
@@ -35,8 +40,6 @@ export interface Slot {
 }
 
 export type TrashTaskKind = "out" | "in";
-
-export const TASK_NAME: Record<TrashTaskKind, string> = { out: "Put out", in: "Bring in" };
 
 export interface TrashDuty {
   duty_date: string; // the collection day

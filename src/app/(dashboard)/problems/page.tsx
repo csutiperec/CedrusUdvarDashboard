@@ -8,8 +8,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getIsAdmin, getProblems } from "@/lib/community/data";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Problems" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.problems.title };
+}
 
 export default async function ProblemsPage({
   searchParams,
@@ -17,6 +20,8 @@ export default async function ProblemsPage({
   searchParams: Promise<{ show?: string }>;
 }) {
   const user = await requireUser();
+  const { t } = await getI18n();
+  const tp = t.problems;
   const show = (await searchParams).show === "resolved" ? "resolved" : "active";
   const [problems, isAdmin] = await Promise.all([
     getProblems(user.id, show),
@@ -27,18 +32,18 @@ export default async function ProblemsPage({
     <div className={styles.page}>
       <CommunitySwitcher />
       <PageHeader
-        title="Problems"
-        subtitle="Something broken, dirty or unsafe? Let everyone know."
+        title={tp.title}
+        subtitle={tp.subtitle}
         actions={<ReportProblemButton userId={user.id} />}
       />
 
       <PendingScope>
       <Segmented
-        label="Show"
+        label={tp.show}
         value={show}
         options={[
-          { value: "active", label: "Open", href: "/problems" },
-          { value: "resolved", label: "Resolved", href: "/problems?show=resolved" },
+          { value: "active", label: tp.open, href: "/problems" },
+          { value: "resolved", label: tp.resolved, href: "/problems?show=resolved" },
         ]}
       />
 
@@ -52,9 +57,9 @@ export default async function ProblemsPage({
       ) : (
         <div className={`${styles.group} ${styles.empty}`}>
           <p className={styles.emptyTitle}>
-            {show === "resolved" ? "Nothing resolved yet" : "All clear"}
+            {show === "resolved" ? tp.nothingResolved : tp.allClear}
           </p>
-          <p>{show === "resolved" ? "Fixed problems show up here." : "No open problems right now."}</p>
+          <p>{show === "resolved" ? tp.fixedShowHere : tp.noOpen}</p>
         </div>
       )}
       </PendingContent>

@@ -19,7 +19,8 @@ import {
 export type NavGroup = "Home" | "Schedules" | "Community";
 
 /**
- * Sidebar destinations (iPad / Mac width). The sidebar uses the outline `icon`
+ * Sidebar destinations (iPad / Mac width). Labels come from the i18n
+ * messages (t.nav.items[href]); `label` is the English fallback. The sidebar uses the outline `icon`
  * in the accent colour, as the HIG recommends. `iconFill` and `tint` make the
  * iOS-style app icon tiles on the Overview list.
  */
@@ -43,9 +44,9 @@ export const communityPages = ["/tasks", "/leaderboard", "/problems"] as const;
  * single-word labels, filled symbols as iOS tab bars use. Community covers tasks, leaderboard and problems.
  */
 export const tabItems = [
-  { href: "/", label: "Home", icon: HomeFillIcon, match: ["/"] },
-  { href: "/pool", label: "Pool", icon: PoolFillIcon, match: ["/pool"] },
-  { href: "/grill", label: "Grill", icon: GrillFillIcon, match: ["/grill"] },
-  { href: "/trash", label: "Trash", icon: TrashFillIcon, match: ["/trash"] },
-  { href: "/tasks", label: "Community", icon: CommunityFillIcon, match: communityPages },
+  { href: "/", tab: "home", icon: HomeFillIcon, match: ["/", "/settings"] },
+  { href: "/pool", tab: "pool", icon: PoolFillIcon, match: ["/pool"] },
+  { href: "/grill", tab: "grill", icon: GrillFillIcon, match: ["/grill"] },
+  { href: "/trash", tab: "trash", icon: TrashFillIcon, match: ["/trash"] },
+  { href: "/tasks", tab: "community", icon: CommunityFillIcon, match: communityPages },
 ] as const;

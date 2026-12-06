@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import { I18nProvider } from "@/lib/i18n/client";
+import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Cedrus Udvar",
-    template: "%s · Cedrus Udvar",
-  },
-  description: "Residents' dashboard for Cedrus Udvar: pool, grill and trash schedules.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: {
+      default: t.app.name,
+      template: `%s · ${t.app.name}`,
+    },
+    description: t.app.description,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -16,14 +21,17 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale } = await getI18n();
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <I18nProvider locale={locale}>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

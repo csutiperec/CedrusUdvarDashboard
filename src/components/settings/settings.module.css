@@ -1,0 +1,92 @@
+/* Settings: iOS inset grouped lists. */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 640px;
+}
+
+.sectionTitle {
+  margin: 0 var(--space-4) 8px;
+  font: var(--text-subhead);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--secondary-label);
+}
+
+.footnote {
+  margin: 8px var(--space-4) 0;
+  font: var(--text-footnote);
+  color: var(--secondary-label);
+}
+
+.list {
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius-group);
+  overflow: hidden;
+}
+
+.list[aria-busy] {
+  opacity: 0.7;
+  transition: opacity 0.2s var(--ease);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  text-align: left;
+  color: var(--label);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s var(--ease);
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--fill) 50%, transparent);
+}
+
+.row:active {
+  background: var(--fill-strong);
+}
+
+li + li .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rowTitle {
+  font: var(--text-body);
+  letter-spacing: -0.026em;
+}
+
+.rowSubtitle {
+  font: var(--text-subhead);
+  color: var(--secondary-label);
+}
+
+.check {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.destructive {
+  justify-content: center;
+  color: var(--red);
+}

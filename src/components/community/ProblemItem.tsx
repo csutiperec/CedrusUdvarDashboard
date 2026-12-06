@@ -13,12 +13,13 @@ import {
 } from "@/lib/community/types";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { ProblemFillIcon } from "@/components/ui/icons";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
-const STATUS: Record<ProblemStatus, { label: string; tint: string }> = {
-  open: { label: "Open", tint: "var(--red)" },
-  in_progress: { label: "In progress", tint: "var(--orange)" },
-  resolved: { label: "Resolved", tint: "var(--green)" },
+const STATUS_TINT: Record<ProblemStatus, string> = {
+  open: "var(--red)",
+  in_progress: "var(--orange)",
+  resolved: "var(--green)",
 };
 
 const tint = (t: string) => ({ "--tint": t }) as React.CSSProperties;
@@ -56,6 +57,8 @@ export function ProblemItem({
   viewerId: string;
   isAdmin: boolean;
 }) {
+  const { locale, t } = useI18n();
+  const tp = t.problems;
   // Votes and status changes show at once; React rolls back if the server refuses.
   const [problem, setProblem] = useOptimistic<ProblemReport | null>(serverProblem);
   const [state, action, pending] = useActionState(async (prev: ActionState, form: FormData) => {
@@ -71,7 +74,7 @@ export function ProblemItem({
     PROBLEM_CATEGORIES.find((c) => c.id === problem.category) ?? PROBLEM_CATEGORIES[4];
   const mine = problem.reported_by === viewerId;
   const canManage = mine || isAdmin;
-  const status = STATUS[problem.status];
+
 
   return (
     <li className={styles.row}>
@@ -80,10 +83,10 @@ export function ProblemItem({
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>{problem.title}</span>
         <span className={styles.rowMeta}>
-          <span className={styles.badge} style={tint(status.tint)}>
-            {status.label}
+          <span className={styles.badge} style={tint(STATUS_TINT[problem.status])}>
+            {tp.status[problem.status]}
           </span>
-          <span>{category.label}</span>
+          <span>{tp.categories[category.id]}</span>
           {problem.location && (
             <span>
               · <PinIcon size={13} className={styles.metaIcon} />
@@ -95,12 +98,12 @@ export function ProblemItem({
         {problem.photo_url && (
           <a href={problem.photo_url} target="_blank" rel="noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.photo} src={problem.photo_url} alt={`Photo: ${problem.title}`} />
+            <img className={styles.photo} src={problem.photo_url} alt={tp.photoOf(problem.title)} />
           </a>
         )}
         <span className={styles.rowMeta}>
-          Reported by {mine ? "you" : displayName(problem.reporter)} · {timeAgo(problem.created_at)}
-          {problem.resolved_at && <> · resolved {timeAgo(problem.resolved_at)}</>}
+          {tp.reportedBy(mine ? null : displayName(problem.reporter, t.common.aResident), timeAgo(problem.created_at, locale))}
+          {problem.resolved_at && tp.resolvedAgo(timeAgo(problem.resolved_at, locale))}
         </span>
         {problem.resolution_note && <p className={styles.note}>{problem.resolution_note}</p>}
 
@@ -112,8 +115,8 @@ export function ProblemItem({
                 className={styles.inlineInput}
                 name="note"
                 maxLength={500}
-                placeholder="How was it fixed? (optional)"
-                aria-label="Resolution note"
+                placeholder={tp.howFixed}
+                aria-label={tp.resolutionNote}
                 autoFocus
               />
               <button
@@ -124,7 +127,7 @@ export function ProblemItem({
                 style={tint("var(--green)")}
                 disabled={pending}
               >
-                Resolve
+                {tp.resolve}
               </button>
             </div>
           ) : (
@@ -137,9 +140,9 @@ export function ProblemItem({
                   className={`${styles.vote} ${problem.voted ? styles.voteOn : ""}`}
                   disabled={pending || mine}
                   aria-pressed={problem.voted}
-                  title={mine ? "You reported this" : "I've noticed this too"}
+                  title={mine ? tp.youReported : tp.noticedToo}
                 >
-                  Me too · {problem.votes + (mine ? 1 : 0)}
+                  {tp.meToo(problem.votes + (mine ? 1 : 0))}
                 </button>
               )}
               {canManage && problem.status === "open" && (
@@ -151,7 +154,7 @@ export function ProblemItem({
                   style={tint("var(--orange)")}
                   disabled={pending}
                 >
-                  In progress
+                  {tp.inProgress}
                 </button>
               )}
               {canManage && problem.status !== "resolved" && (
@@ -161,7 +164,7 @@ export function ProblemItem({
                   style={tint("var(--green)")}
                   onClick={() => setResolving(true)}
                 >
-                  Resolved
+                  {tp.status.resolved}
                 </button>
               )}
               {canManage && problem.status === "resolved" && (
@@ -172,7 +175,7 @@ export function ProblemItem({
                   className={styles.buttonTinted}
                   disabled={pending}
                 >
-                  Reopen
+                  {tp.reopen}
                 </button>
               )}
               {canManage && (
@@ -184,10 +187,10 @@ export function ProblemItem({
                   style={tint("var(--red)")}
                   disabled={pending}
                   onClick={(e) => {
-                    if (!window.confirm("Delete this report?")) e.preventDefault();
+                    if (!window.confirm(tp.confirmDelete)) e.preventDefault();
                   }}
                 >
-                  Delete
+                  {tp.delete}
                 </button>
               )}
             </div>

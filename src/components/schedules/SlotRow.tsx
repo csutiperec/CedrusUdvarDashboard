@@ -3,8 +3,9 @@
 import { useActionState, useOptimistic } from "react";
 import { bookSlot, cancelBooking } from "@/lib/schedules/actions";
 import { formatTime } from "@/lib/schedules/time";
-import type { ActionState, AmenityId, Booking, Person, Slot } from "@/lib/schedules/types";
-import { AvatarStack, displayName } from "./Avatar";
+import { displayName, type ActionState, type AmenityId, type Booking, type Person, type Slot } from "@/lib/schedules/types";
+import { useI18n } from "@/lib/i18n/client";
+import { AvatarStack } from "./Avatar";
 import styles from "./schedules.module.css";
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function SlotRow({ amenityId, capacity, slot, me }: Props) {
+  const { t } = useI18n();
   // Show the booking (or its removal) the moment the button is tapped. If the
   // server refuses, React drops the optimistic value and the error shows.
   const [bookings, setBookings] = useOptimistic(slot.bookings);
@@ -50,11 +52,15 @@ export function SlotRow({ amenityId, capacity, slot, me }: Props) {
 
   let status: string;
   if (capacity === 1) {
-    status = taken ? (mine ? "Booked by you" : `Booked by ${displayName(bookings[0].profile)}`) : "Available";
+    status = taken
+      ? mine
+        ? t.amenities.bookedByYou
+        : t.amenities.bookedBy(displayName(bookings[0].profile, t.common.resident))
+      : t.calendar.available;
   } else if (full) {
-    status = "Full";
+    status = t.calendar.full;
   } else {
-    status = `${left} of ${capacity} spots left`;
+    status = t.amenities.spotsLeft(left, capacity);
   }
 
   return (
@@ -64,7 +70,7 @@ export function SlotRow({ amenityId, capacity, slot, me }: Props) {
           {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
         </span>
         <span className={`${styles.rowSubtitle} ${mine ? styles.mine : ""}`}>
-          {capacity > 1 && mine ? `You're in · ${status}` : status}
+          {capacity > 1 && mine ? t.amenities.youreIn(status) : status}
         </span>
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>
@@ -76,7 +82,7 @@ export function SlotRow({ amenityId, capacity, slot, me }: Props) {
           <input type="hidden" name="bookingId" value={mine.id} />
           <input type="hidden" name="amenityId" value={amenityId} />
           <button className={styles.buttonDestructive} disabled={saving}>
-            Cancel
+            {t.common.cancel}
           </button>
         </form>
       ) : full ? null : (
@@ -85,7 +91,7 @@ export function SlotRow({ amenityId, capacity, slot, me }: Props) {
           <input type="hidden" name="startsAt" value={slot.startsAt} />
           <input type="hidden" name="endsAt" value={slot.endsAt} />
           <button className={styles.buttonTinted} disabled={saving}>
-            Book
+            {t.amenities.book}
           </button>
         </form>
       )}

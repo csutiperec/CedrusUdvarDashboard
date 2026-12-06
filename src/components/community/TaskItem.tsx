@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { taskAction } from "@/lib/community/actions";
 import { shortDate, timeAgo } from "@/lib/community/format";
 import { displayName, type ActionState, type CommunityTask } from "@/lib/community/types";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
 type Props = {
@@ -65,6 +66,9 @@ function predict(task: CommunityTask, intent: string, viewerId: string, form: Fo
 }
 
 export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) {
+  const { locale, t } = useI18n();
+  const tt = t.tasks;
+  const name = (p: CommunityTask["creator"]) => displayName(p, t.common.aResident);
   // Update the row the moment a button is tapped instead of waiting for the
   // server round trip. If the server refuses, React rolls it back and the error shows.
   const [task, setTask] = useOptimistic<CommunityTask | null>(serverTask);
@@ -85,36 +89,36 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
   if (task.status === "claimed") {
     statusBadge = (
       <span className={styles.badge} style={{ "--tint": "var(--orange)" } as React.CSSProperties}>
-        {mineClaimed ? "You're on it" : `${displayName(task.claimer)} is on it`}
+        {mineClaimed ? tt.youreOnIt : tt.isOnIt(name(task.claimer))}
       </span>
     );
   } else if (task.status === "submitted") {
     statusBadge = (
       <span className={styles.badge} style={{ "--tint": "var(--blue)" } as React.CSSProperties}>
-        Waiting for confirmation
+        {tt.waitingForConfirmation}
       </span>
     );
   } else if (task.status === "done") {
     statusBadge = (
       <span className={styles.badge} style={green}>
-        Done by {mineClaimed ? "you" : displayName(task.claimer)}
+        {tt.doneBy(mineClaimed ? null : name(task.claimer))}
       </span>
     );
   }
 
   return (
     <li className={styles.row}>
-      <div className={styles.points} aria-label={`${task.points} points`}>
+      <div className={styles.points} aria-label={t.common.points(task.points)}>
         <span className={styles.pointsValue}>{task.points}</span>
-        <span className={styles.pointsUnit}>pts</span>
+        <span className={styles.pointsUnit}>{t.common.pts}</span>
       </div>
 
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>{task.title}</span>
         {task.description && <p className={styles.rowText}>{task.description}</p>}
         <span className={styles.rowMeta}>
-          <Avatar name={displayName(task.creator)} src={task.creator?.avatar_url} size={18} />
-          {minePosted ? "You" : displayName(task.creator)} · {timeAgo(task.created_at)}
+          <Avatar name={name(task.creator)} src={task.creator?.avatar_url} size={18} />
+          {minePosted ? t.common.you : name(task.creator)} · {timeAgo(task.created_at, locale)}
           {task.due_date && (
             <span
               className={styles.badge}
@@ -122,7 +126,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
                 { "--tint": overdue ? "var(--red)" : "var(--secondary-label)" } as React.CSSProperties
               }
             >
-              Due {shortDate(task.due_date)}
+              {tt.dueOn(shortDate(task.due_date, locale))}
             </span>
           )}
           {statusBadge}
@@ -130,7 +134,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
 
         {task.status === "submitted" && task.completion_note && (
           <p className={styles.note}>
-            <strong>{mineClaimed ? "You" : displayName(task.claimer)}:</strong>{" "}
+            <strong>{mineClaimed ? t.common.you : name(task.claimer)}:</strong>{" "}
             {task.completion_note}
           </p>
         )}
@@ -143,7 +147,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
               {!minePosted && (
                 <IntentButton
                   intent="claim"
-                  label="I'll do it"
+                  label={tt.illDoIt}
                   className={styles.buttonTinted}
                   pending={pending}
                 />
@@ -151,7 +155,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
               {(minePosted || isAdmin) && (
                 <IntentButton
                   intent="cancel"
-                  label="Remove"
+                  label={tt.remove}
                   className={styles.buttonPlain}
                   style={{ "--tint": "var(--red)" } as React.CSSProperties}
                   pending={pending}
@@ -168,11 +172,11 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
                 style={green}
                 onClick={() => setFinishing(true)}
               >
-                Mark as done
+                {tt.markAsDone}
               </button>
               <IntentButton
                 intent="release"
-                label="Give back"
+                label={tt.giveBack}
                 className={styles.buttonPlain}
                 pending={pending}
               />
@@ -185,13 +189,13 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
                 className={styles.inlineInput}
                 name="note"
                 maxLength={500}
-                placeholder="Add a note (optional)"
-                aria-label="Note for the person who posted the task"
+                placeholder={tt.addNote}
+                aria-label={tt.noteForPoster}
                 autoFocus
               />
               <IntentButton
                 intent="submit"
-                label="Done"
+                label={tt.done}
                 className={styles.buttonFilled}
                 style={green}
                 pending={pending}
@@ -203,7 +207,7 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
             <div className={styles.rowActions}>
               <IntentButton
                 intent="cancel"
-                label="Remove"
+                label={tt.remove}
                 className={styles.buttonPlain}
                 style={{ "--tint": "var(--red)" } as React.CSSProperties}
                 pending={pending}
@@ -215,14 +219,14 @@ export function TaskItem({ task: serverTask, viewerId, isAdmin, today }: Props) 
             <div className={styles.rowActions}>
               <IntentButton
                 intent="approve"
-                label={`Confirm · +${task.points} pts`}
+                label={tt.confirm(task.points)}
                 className={styles.buttonFilled}
                 style={green}
                 pending={pending}
               />
               <IntentButton
                 intent="reject"
-                label="Not done yet"
+                label={tt.notDoneYet}
                 className={styles.buttonPlain}
                 pending={pending}
               />

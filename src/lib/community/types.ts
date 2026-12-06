@@ -38,11 +38,11 @@ export interface LeaderboardRow {
 export type ProblemStatus = "open" | "in_progress" | "resolved";
 
 export const PROBLEM_CATEGORIES = [
-  { id: "maintenance", label: "Maintenance", tint: "var(--orange)" },
-  { id: "cleanliness", label: "Cleanliness", tint: "var(--teal)" },
-  { id: "safety", label: "Safety", tint: "var(--red)" },
-  { id: "noise", label: "Noise", tint: "var(--indigo)" },
-  { id: "other", label: "Other", tint: "var(--gray)" },
+  { id: "maintenance", tint: "var(--orange)" },
+  { id: "cleanliness", tint: "var(--teal)" },
+  { id: "safety", tint: "var(--red)" },
+  { id: "noise", tint: "var(--indigo)" },
+  { id: "other", tint: "var(--gray)" },
 ] as const;
 
 export type ProblemCategory = (typeof PROBLEM_CATEGORIES)[number]["id"];
@@ -65,6 +65,7 @@ export interface ProblemReport {
   voted: boolean;
 }
 
-export function displayName(person: Pick<Person, "full_name"> | null | undefined) {
-  return person?.full_name || "A resident";
+/** The person's name, or `fallback` ("A resident" in the viewer's language). */
+export function displayName(person: Pick<Person, "full_name"> | null | undefined, fallback: string) {
+  return person?.full_name || fallback;
 }

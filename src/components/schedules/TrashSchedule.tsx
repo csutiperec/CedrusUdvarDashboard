@@ -1,12 +1,15 @@
 import { getCurrentPerson, getTrashTasks } from "@/lib/schedules/data";
 import { addDays, binRoutine, isoWeekday, formatDay, isDateKey, localDateKey, monthGrid, relativeDay, type CalendarView } from "@/lib/schedules/time";
-import { TASK_NAME, type TrashTask } from "@/lib/schedules/types";
+import type { TrashTask } from "@/lib/schedules/types";
+import { capitalize } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
+import type { Messages } from "@/lib/i18n/messages";
 import { CalendarToolbar } from "@/components/calendar/CalendarToolbar";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { MiniMonth } from "@/components/calendar/MiniMonth";
 import { hrefBuilder, type CalendarEvent } from "@/components/calendar/types";
 import calendar from "@/components/calendar/calendar.module.css";
-import { displayName } from "./Avatar";
+import { displayName } from "@/lib/schedules/types";
 import { TrashRow } from "./TrashRow";
 import { PageHeader } from "@/components/ui/PageHeader";
 import styles from "./schedules.module.css";
@@ -14,19 +17,19 @@ import styles from "./schedules.module.css";
 const VIEWS: CalendarView[] = ["day", "month", "list"];
 const hrefFor = hrefBuilder("/trash");
 
-function toEvents(tasks: TrashTask[], userId: string | null): Map<string, CalendarEvent[]> {
+function toEvents(tasks: TrashTask[], userId: string | null, t: Messages): Map<string, CalendarEvent[]> {
   const map = new Map<string, CalendarEvent[]>();
-  for (const t of tasks) {
-    const mine = Boolean(t.duty) && t.duty?.user_id === userId;
-    map.set(t.date, [
-      ...(map.get(t.date) ?? []),
+  for (const job of tasks) {
+    const mine = Boolean(job.duty) && job.duty?.user_id === userId;
+    map.set(job.date, [
+      ...(map.get(job.date) ?? []),
       {
-        id: `${t.collection}-${t.kind}`,
-        title: `${t.kind === "out" ? "Out" : "In"} · ${t.label}`,
-        subtitle: t.duty ? (mine ? "You" : displayName(t.duty.profile)) : "Open",
+        id: `${job.collection}-${job.kind}`,
+        title: `${t.trash.short[job.kind]} · ${t.trash.labels[job.label] ?? job.label}`,
+        subtitle: job.duty ? (mine ? t.common.you : displayName(job.duty.profile, t.common.resident)) : t.trash.open,
         mine,
-        open: !t.duty,
-        done: Boolean(t.duty?.completed_at),
+        open: !job.duty,
+        done: Boolean(job.duty?.completed_at),
       },
     ]);
   }
@@ -34,6 +37,7 @@ function toEvents(tasks: TrashTask[], userId: string | null): Map<string, Calend
 }
 
 export async function TrashSchedule({ view: requestedView, date: requestedDate }: { view?: string; date?: string }) {
+  const { locale, t } = await getI18n();
   const today = localDateKey();
   const view = VIEWS.includes(requestedView as CalendarView) ? (requestedView as CalendarView) : "month";
   const date = isDateKey(requestedDate) ? requestedDate : today;
@@ -44,32 +48,32 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
 
   const [me, tasks] = await Promise.all([getCurrentPerson(), getTrashTasks(from, to)]);
   const userId = me?.id ?? null;
-  const upcoming = tasks.filter((t) => t.date >= today && t.date <= listEnd);
-  const myNext = upcoming.find((t) => t.duty?.user_id === userId && !t.duty?.completed_at);
-  const open = upcoming.filter((t) => !t.duty).length;
+  const upcoming = tasks.filter((job) => job.date >= today && job.date <= listEnd);
+  const myNext = upcoming.find((job) => job.duty?.user_id === userId && !job.duty?.completed_at);
+  const open = upcoming.filter((job) => !job.duty).length;
   // One line per collection weekday, e.g. "Out Sun evening · in Mon: General waste".
-  const rota = Array.from(new Map(tasks.map((t) => [isoWeekday(t.collection), t])).values())
+  const rota = Array.from(new Map(tasks.map((job) => [isoWeekday(job.collection), job])).values())
     .sort((a, b) => isoWeekday(a.collection) - isoWeekday(b.collection))
-    .map((t) => `${binRoutine(t.collection)}: ${t.label}`);
-  const events = toEvents(tasks, userId);
-  const todays = tasks.filter((t) => t.date === date);
+    .map((job) => `${binRoutine(job.collection, locale)}: ${t.trash.labels[job.label] ?? job.label}`);
+  const events = toEvents(tasks, userId, t);
+  const todays = tasks.filter((job) => job.date === date);
 
   return (
     <div className={calendar.page} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
       <PageHeader
-        title="Trash"
-        subtitle="Bins go out the evening before collection and come back in on the day. Sign up for either job; each one earns 5 points when you tick it off."
+        title={t.trash.title}
+        subtitle={t.trash.subtitle}
       />
 
       <div className={styles.summary}>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Your next turn</span>
+          <span className={styles.summaryLabel}>{t.trash.yourNextTurn}</span>
           <span className={styles.summaryValue}>
-            {myNext ? `${TASK_NAME[myNext.kind]} ${relativeDay(myNext.date)}${myNext.kind === "out" ? " evening" : ""}` : "None"}
+            {myNext ? t.trash.nextTurn(t.trash.task[myNext.kind], relativeDay(myNext.date, locale), myNext.kind === "out") : t.trash.none}
           </span>
         </div>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Open jobs, next 8 weeks</span>
+          <span className={styles.summaryLabel}>{t.trash.openJobs}</span>
           <span className={styles.summaryValue}>{open}</span>
         </div>
       </div>
@@ -79,15 +83,15 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
       {view === "month" && (
         <>
           <MonthGrid date={date} events={events} hrefFor={hrefFor} />
-          <p className={calendar.hint}>{rota.join(". ")}. Pick a day to sign up.</p>
+          <p className={calendar.hint}>{rota.join(". ")}. {t.trash.pickDayToSignUp}</p>
         </>
       )}
 
       {view === "list" && (
         <section>
           <ul className={styles.group}>
-            {upcoming.map((t) => (
-              <TrashRow key={`${t.collection}-${t.kind}`} task={t} me={me} />
+            {upcoming.map((job) => (
+              <TrashRow key={`${job.collection}-${job.kind}`} task={job} me={me} />
             ))}
           </ul>
           <p className={styles.footnote}>{rota.join(". ")}.</p>
@@ -100,15 +104,15 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
             <MiniMonth date={date} events={events} hrefFor={hrefFor} />
           </aside>
           <section className={calendar.dayMain}>
-            <h3 className={styles.sectionHeader}>{date === today ? "Today" : formatDay(date)}</h3>
+            <h3 className={styles.sectionHeader}>{date === today ? t.common.today : capitalize(formatDay(date, locale))}</h3>
             {todays.length ? (
               <ul className={styles.group}>
-                {todays.map((t) => (
-                  <TrashRow key={`${t.collection}-${t.kind}`} task={t} me={me} />
+                {todays.map((job) => (
+                  <TrashRow key={`${job.collection}-${job.kind}`} task={job} me={me} />
                 ))}
               </ul>
             ) : (
-              <p className={calendar.empty}>No bins to move on this day.</p>
+              <p className={calendar.empty}>{t.trash.noBins}</p>
             )}
           </section>
         </div>

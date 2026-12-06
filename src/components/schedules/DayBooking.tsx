@@ -2,13 +2,10 @@
 
 import { useActionState, useOptimistic, useState } from "react";
 import { bookSlot, cancelBooking } from "@/lib/schedules/actions";
-import type { ActionState, AmenityId, Booking, Person, Slot } from "@/lib/schedules/types";
-import { Avatar, displayName } from "./Avatar";
+import { displayName, type ActionState, type AmenityId, type Booking, type Person, type Slot } from "@/lib/schedules/types";
+import { useI18n } from "@/lib/i18n/client";
+import { Avatar } from "./Avatar";
 import styles from "./schedules.module.css";
-
-function guestsLabel(n: number) {
-  return n ? `${n} guest${n > 1 ? "s" : ""}` : "No guests listed";
-}
 
 /** Whole-day booking ("I have friends over on the 12th"): who is in, plus a short form. */
 export function DayBooking({
@@ -22,6 +19,8 @@ export function DayBooking({
   slot: Slot;
   me: Person | null;
 }) {
+  const { t } = useI18n();
+  const a = t.amenities;
   const [bookings, setBookings] = useOptimistic(slot.bookings);
   const [guests, setGuests] = useState(0);
 
@@ -59,8 +58,8 @@ export function DayBooking({
         {bookings.length === 0 && (
           <li className={styles.row}>
             <div className={styles.rowMain}>
-              <span className={styles.rowTitle}>Free all day</span>
-              <span className={styles.rowSubtitle}>Nobody has booked this day yet.</span>
+              <span className={styles.rowTitle}>{a.freeAllDay}</span>
+              <span className={styles.rowSubtitle}>{a.nobodyBooked}</span>
             </div>
           </li>
         )}
@@ -70,9 +69,9 @@ export function DayBooking({
             <li key={b.id} className={styles.row}>
               <Avatar person={b.profile} size={32} />
               <div className={styles.rowMain}>
-                <span className={styles.rowTitle}>{isMine ? "You" : displayName(b.profile)}</span>
+                <span className={styles.rowTitle}>{isMine ? t.common.you : displayName(b.profile, t.common.resident)}</span>
                 <span className={`${styles.rowSubtitle} ${isMine ? styles.mine : ""}`}>
-                  {guestsLabel(b.guests)}
+                  {b.guests ? a.guests(b.guests) : a.noGuests}
                   {b.note ? ` · ${b.note}` : ""}
                 </span>
               </div>
@@ -81,7 +80,7 @@ export function DayBooking({
                   <input type="hidden" name="bookingId" value={b.id} />
                   <input type="hidden" name="amenityId" value={amenityId} />
                   <button className={styles.buttonDestructive} disabled={saving || b.id === "pending"}>
-                    Cancel
+                    {t.common.cancel}
                   </button>
                 </form>
               )}
@@ -97,13 +96,13 @@ export function DayBooking({
           <input type="hidden" name="endsAt" value={slot.endsAt} />
           <input type="hidden" name="guests" value={guests} />
           <div className={styles.formRow}>
-            <span className={styles.formLabel}>Guests</span>
+            <span className={styles.formLabel}>{a.guestsLabel}</span>
             <div className={styles.stepper}>
-              <button type="button" onClick={() => setGuests((g) => Math.max(0, g - 1))} disabled={guests === 0} aria-label="Fewer guests">
+              <button type="button" onClick={() => setGuests((g) => Math.max(0, g - 1))} disabled={guests === 0} aria-label={a.fewerGuests}>
                 −
               </button>
               <span className={styles.stepperValue}>{guests}</span>
-              <button type="button" onClick={() => setGuests((g) => Math.min(20, g + 1))} disabled={guests === 20} aria-label="More guests">
+              <button type="button" onClick={() => setGuests((g) => Math.min(20, g + 1))} disabled={guests === 20} aria-label={a.moreGuests}>
                 +
               </button>
             </div>
@@ -113,20 +112,20 @@ export function DayBooking({
               className={styles.formInput}
               name="note"
               maxLength={280}
-              placeholder="Note (optional), e.g. birthday, from 15:00"
-              aria-label="Note"
+              placeholder={a.notePlaceholder}
+              aria-label={a.note}
             />
           </div>
           <div className={styles.formRow}>
             <button className={styles.buttonFilled} disabled={saving}>
-              Book this day
+              {a.bookThisDay}
             </button>
           </div>
         </form>
       )}
 
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {!past && !mine && full && <p className={styles.footnote}>This day is fully booked.</p>}
+      {!past && !mine && full && <p className={styles.footnote}>{a.dayFull}</p>}
     </>
   );
 }

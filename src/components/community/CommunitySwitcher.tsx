@@ -3,13 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useOptimisticLink } from "@/components/ui/useOptimisticLink";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
-const pages = [
-  { href: "/tasks", label: "Tasks" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/problems", label: "Problems" },
-];
+const pages = ["/tasks", "/leaderboard", "/problems"];
 
 /**
  * Phones only: the Community tab holds three pages, switched with a segmented
@@ -17,19 +14,20 @@ const pages = [
  */
 export function CommunitySwitcher() {
   const { current, onClick } = useOptimisticLink(usePathname());
+  const { t } = useI18n();
   return (
-    <nav className={`${styles.segmented} ${styles.switcher}`} aria-label="Community">
-      {pages.map((p) => {
-        const active = current.startsWith(p.href);
+    <nav className={`${styles.segmented} ${styles.switcher}`} aria-label={t.nav.groups.Community}>
+      {pages.map((href) => {
+        const active = current.startsWith(href);
         return (
           <Link
-            key={p.href}
-            href={p.href}
-            onClick={onClick(p.href, p.href)}
+            key={href}
+            href={href}
+            onClick={onClick(href, href)}
             className={`${styles.segment} ${active ? styles.segmentActive : ""}`}
             aria-current={active ? "page" : undefined}
           >
-            {p.label}
+            {t.nav.items[href]}
           </Link>
         );
       })}

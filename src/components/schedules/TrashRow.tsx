@@ -3,11 +3,13 @@
 import { useActionState, useOptimistic } from "react";
 import { claimTrashDay, releaseTrashDay, setTrashDayDone } from "@/lib/schedules/actions";
 import { formatDay, relativeDay } from "@/lib/schedules/time";
-import { TASK_NAME, type ActionState, type Person, type TrashDuty, type TrashTask } from "@/lib/schedules/types";
-import { Avatar, displayName } from "./Avatar";
+import { displayName, type ActionState, type Person, type TrashDuty, type TrashTask } from "@/lib/schedules/types";
+import { useI18n } from "@/lib/i18n/client";
+import { Avatar } from "./Avatar";
 import styles from "./schedules.module.css";
 
 export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
+  const { locale, t } = useI18n();
   const day = task;
   // The row changes as soon as a button is tapped; the server catches up behind it.
   const [duty, setDuty] = useOptimistic(day.duty);
@@ -40,12 +42,12 @@ export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
       {duty ? <Avatar person={duty.profile} size={32} /> : <span className={styles.avatarEmpty} aria-hidden />}
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>
-          {TASK_NAME[task.kind]} · {relativeDay(task.date)}
-          {task.kind === "out" ? " evening" : ""} <span className={styles.badge}>{task.label}</span>
+          {t.trash.when(t.trash.task[task.kind], relativeDay(task.date, locale), task.kind === "out")}{" "}
+          <span className={styles.badge}>{t.trash.labels[task.label] ?? task.label}</span>
         </span>
         <span className={`${styles.rowSubtitle} ${mine ? styles.mine : ""}`}>
-          {duty ? (mine ? "You" : displayName(duty.profile)) : "No one yet"}
-          {done ? " · Done · +5 points" : task.kind === "out" ? ` · for ${formatDay(task.collection, { weekday: "long" })}'s collection` : ""}
+          {duty ? (mine ? t.common.you : displayName(duty.profile, t.common.resident)) : t.trash.noOneYet}
+          {done ? t.trash.doneWithPoints : task.kind === "out" ? t.trash.forCollection(formatDay(task.collection, locale, { weekday: "long" })) : ""}
         </span>
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>
@@ -55,7 +57,7 @@ export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
           <input type="hidden" name="date" value={task.collection} />
           <input type="hidden" name="task" value={task.kind} />
           <button className={styles.buttonTinted} disabled={saving}>
-            Sign up
+            {t.trash.signUp}
           </button>
         </form>
       )}
@@ -70,8 +72,8 @@ export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
               className={done ? styles.checkDone : styles.check}
               disabled={saving}
               aria-pressed={done}
-              aria-label={done ? "Mark as not done" : "Mark as done"}
-              title={done ? "Mark as not done" : "Mark as done"}
+              aria-label={done ? t.trash.markNotDone : t.trash.markDone}
+              title={done ? t.trash.markNotDone : t.trash.markDone}
             >
               ✓
             </button>
@@ -81,7 +83,7 @@ export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
               <input type="hidden" name="date" value={task.collection} />
           <input type="hidden" name="task" value={task.kind} />
               <button className={styles.buttonPlain} disabled={saving}>
-                Give back
+                {t.trash.giveBack}
               </button>
             </form>
           )}
