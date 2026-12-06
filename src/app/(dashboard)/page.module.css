@@ -11,6 +11,24 @@
 .span2 { grid-column: span 2; }
 .span3 { grid-column: span 3; }
 
+/* ---------- Hover ----------
+   Like iCloud.com: a card grows slightly and lifts when the pointer is over it. */
+.widget,
+.profile,
+.launcher {
+  transition: transform 0.35s var(--spring), box-shadow 0.35s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .widget:hover,
+  .profile:hover,
+  .launcher:hover {
+    transform: scale(1.02);
+    box-shadow: var(--widget-shadow), 0 24px 56px rgba(16, 60, 140, 0.22);
+    z-index: 1;
+  }
+}
+
 /* ---------- Widget ---------- */
 
 .widget {
