@@ -2,13 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { translateDbError } from "@/lib/i18n/dbErrors";
+import { getI18n } from "@/lib/i18n/server";
 import { PROBLEM_CATEGORIES, type ActionState, type ProblemStatus } from "./types";
 
-function friendly(message: string): string {
-  // Errors raised by the database functions are already written for people.
-  if (/row-level security|permission denied/i.test(message)) return "You can't do that.";
-  if (/check constraint/i.test(message)) return "Please check the details and try again.";
-  return message;
+async function friendly(message: string): Promise<string> {
+  // Errors raised by the database functions are already written for people (in English).
+  const { locale, t } = await getI18n();
+  if (/row-level security|permission denied/i.test(message)) return t.errors.cantDoThat;
+  if (/check constraint/i.test(message)) return t.errors.checkDetails;
+  return translateDbError(message, locale);
+}
+
+async function fail(key: keyof Awaited<ReturnType<typeof getI18n>>["t"]["errors"]): Promise<ActionState> {
+  return { error: (await getI18n()).t.errors[key] };
 }
 
 function text(form: FormData, key: string, max: number): string | null {
@@ -28,14 +35,14 @@ export async function createTask(_prev: ActionState, form: FormData): Promise<Ac
   const title = text(form, "title", 120);
   const points = Number(form.get("points"));
   const due = text(form, "due_date", 10);
-  if (!title || title.length < 3) return { error: "Give the task a short title." };
+  if (!title || title.length < 3) return fail("taskTitle");
   if (!Number.isInteger(points) || points < 1 || points > 50) {
-    return { error: "Points must be between 1 and 50." };
+    return fail("pointsRange");
   }
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { error: "Please sign in again." };
+  if (!auth.user) return fail("signInAgain");
 
   const { error } = await supabase.from("community_tasks").insert({
     title,
@@ -44,7 +51,7 @@ export async function createTask(_prev: ActionState, form: FormData): Promise<Ac
     due_date: due && /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
     created_by: auth.user.id,
   });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   refresh();
   return { ok: true };
 }
@@ -52,7 +59,7 @@ export async function createTask(_prev: ActionState, form: FormData): Promise<Ac
 async function taskRpc(fn: string, args: Record<string, unknown>): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc(fn, args);
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   refresh();
   return { ok: true };
 }
@@ -73,7 +80,7 @@ export async function taskAction(_prev: ActionState, form: FormData): Promise<Ac
     case "cancel":
       return taskRpc("cancel_task", { task_id: taskId });
     default:
-      return { error: "Unknown action." };
+      return fail("unknownAction");
   }
 }
 
@@ -85,11 +92,11 @@ const STATUSES: ProblemStatus[] = ["open", "in_progress", "resolved"];
 export async function reportProblem(_prev: ActionState, form: FormData): Promise<ActionState> {
   const title = text(form, "title", 120);
   const category = String(form.get("category") ?? "other");
-  if (!title || title.length < 3) return { error: "Describe the problem in a few words." };
+  if (!title || title.length < 3) return fail("describeProblem");
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { error: "Please sign in again." };
+  if (!auth.user) return fail("signInAgain");
 
   // The photo was uploaded straight from the browser into the reporter's folder.
   const photoPath = text(form, "photo_path", 300);
@@ -101,7 +108,7 @@ export async function reportProblem(_prev: ActionState, form: FormData): Promise
     photo_path: photoPath?.startsWith(`${auth.user.id}/`) ? photoPath : null,
     reported_by: auth.user.id,
   });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   revalidatePath("/problems");
   revalidatePath("/");
   return { ok: true };
@@ -114,7 +121,7 @@ export async function problemAction(_prev: ActionState, form: FormData): Promise
 
   if (intent === "vote" || intent === "unvote") {
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return { error: "Please sign in again." };
+    if (!auth.user) return fail("signInAgain");
     const { error } =
       intent === "vote"
         ? await supabase
@@ -125,15 +132,15 @@ export async function problemAction(_prev: ActionState, form: FormData): Promise
             .delete()
             .eq("problem_id", problemId)
             .eq("user_id", auth.user.id);
-    if (error) return { error: friendly(error.message) };
+    if (error) return { error: await friendly(error.message) };
   } else if (intent === "delete") {
     const { data, error } = await supabase
       .from("problem_reports")
       .delete()
       .eq("id", problemId)
       .select("photo_path");
-    if (error) return { error: friendly(error.message) };
-    if (!data?.length) return { error: "Only the reporter can delete this." };
+    if (error) return { error: await friendly(error.message) };
+    if (!data?.length) return fail("onlyReporterDeletes");
     const photo = data[0].photo_path as string | null;
     if (photo) await supabase.storage.from("problem-photos").remove([photo]);
   } else if (STATUSES.includes(intent as ProblemStatus)) {
@@ -142,9 +149,9 @@ export async function problemAction(_prev: ActionState, form: FormData): Promise
       new_status: intent,
       note: text(form, "note", 500),
     });
-    if (error) return { error: friendly(error.message) };
+    if (error) return { error: await friendly(error.message) };
   } else {
-    return { error: "Unknown action." };
+    return fail("unknownAction");
   }
 
   revalidatePath("/problems");

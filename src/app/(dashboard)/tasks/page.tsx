@@ -4,12 +4,16 @@ import { NewTaskButton } from "@/components/community/NewTaskButton";
 import { TaskItem } from "@/components/community/TaskItem";
 import styles from "@/components/community/community.module.css";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getIsAdmin, getMyPoints, getTasks } from "@/lib/community/data";
 import { todayKey } from "@/lib/community/format";
 import type { CommunityTask } from "@/lib/community/types";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Tasks" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.tasks.title };
+}
 
 function Section({
   title,
@@ -49,6 +53,8 @@ function Section({
 
 export default async function TasksPage() {
   const user = await requireUser();
+  const { t } = await getI18n();
+  const tt = t.tasks;
   const [{ active, done }, isAdmin, me] = await Promise.all([
     getTasks(),
     getIsAdmin(user.id),
@@ -67,50 +73,52 @@ export default async function TasksPage() {
   );
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} window`}>
       <PageHeader
-        title="Tasks"
-        subtitle="Help out around Cedrus Udvar and earn community points."
+        app="tasks"
+        title={tt.title}
+        subtitle={tt.subtitle}
         actions={<NewTaskButton today={today} />}
       />
+      <CommunitySwitcher />
 
       <div className={styles.stats}>
         <Link href="/leaderboard" className={styles.stat}>
-          <span className={styles.statLabel}>Your points</span>
-          <span className={styles.statValue} style={{ color: "var(--indigo)" }}>
+          <span className={styles.statLabel}>{tt.yourPoints}</span>
+          <span className={styles.statValue} style={{ color: "var(--accent)" }}>
             {me?.total_points ?? 0}
           </span>
         </Link>
         <div className={styles.stat}>
-          <span className={styles.statLabel}>This month</span>
+          <span className={styles.statLabel}>{tt.thisMonth}</span>
           <span className={styles.statValue}>{me?.month_points ?? 0}</span>
         </div>
         <div className={styles.stat}>
-          <span className={styles.statLabel}>Tasks done</span>
+          <span className={styles.statLabel}>{tt.tasksDone}</span>
           <span className={styles.statValue}>{me?.tasks_done ?? 0}</span>
         </div>
       </div>
 
       <Section
-        title="Needs your confirmation"
+        title={tt.needsConfirmation}
         tasks={toReview}
-        footnote="Confirming awards the points. Choose “Not done yet” to hand it back."
+        footnote={tt.confirmFootnote}
         {...itemProps}
       />
-      <Section title="You're working on" tasks={mine} {...itemProps} />
+      <Section title={tt.youreWorkingOn} tasks={mine} {...itemProps} />
       <Section
-        title="Open tasks"
+        title={tt.openTasks}
         tasks={open}
         empty={
           <>
-            <p className={styles.emptyTitle}>No open tasks</p>
-            <p>Spotted something that needs doing? Post a task.</p>
+            <p className={styles.emptyTitle}>{tt.noOpenTasks}</p>
+            <p>{tt.noOpenTasksHint}</p>
           </>
         }
         {...itemProps}
       />
-      <Section title="In progress" tasks={inProgress} {...itemProps} />
-      <Section title="Recently completed" tasks={done} {...itemProps} />
+      <Section title={tt.inProgress} tasks={inProgress} {...itemProps} />
+      <Section title={tt.recentlyCompleted} tasks={done} {...itemProps} />
     </div>
   );
 }

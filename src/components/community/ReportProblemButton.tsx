@@ -6,11 +6,14 @@ import { reportProblem } from "@/lib/community/actions";
 import { PROBLEM_CATEGORIES, type ActionState } from "@/lib/community/types";
 import { createClient } from "@/lib/supabase/client";
 import { Sheet } from "./Sheet";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export function ReportProblemButton({ userId }: { userId: string }) {
+  const { t } = useI18n();
+  const tp = t.problems;
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
@@ -23,13 +26,13 @@ export function ReportProblemButton({ userId }: { userId: string }) {
     const file = form.get("photo");
     form.delete("photo");
     if (file instanceof File && file.size > 0) {
-      if (file.size > MAX_BYTES) return { error: "Photos can be up to 5 MB." };
+      if (file.size > MAX_BYTES) return { error: tp.photoTooBig };
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const { error } = await createClient()
         .storage.from("problem-photos")
         .upload(path, file, { contentType: file.type, upsert: false });
-      if (error) return { error: `Couldn't upload the photo: ${error.message}` };
+      if (error) return { error: tp.uploadFailed(error.message) };
       form.set("photo_path", path);
     }
     return reportProblem(prev, form);
@@ -52,17 +55,16 @@ export function ReportProblemButton({ userId }: { userId: string }) {
       <button
         type="button"
         className={styles.buttonFilled}
-        style={{ "--tint": "var(--red)" } as React.CSSProperties}
         onClick={() => setOpen(true)}
       >
-        <PlusIcon size={16} /> Report
+        <PlusIcon size={16} /> {tp.report}
       </button>
 
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="Report a problem"
-        submitLabel="Send"
+        title={tp.reportTitle}
+        submitLabel={tp.send}
         action={action}
         formKey={formKey}
       >
@@ -72,20 +74,20 @@ export function ReportProblemButton({ userId }: { userId: string }) {
               <input
                 className={styles.input}
                 name="title"
-                placeholder="What's wrong?"
+                placeholder={tp.whatsWrong}
                 required
                 minLength={3}
                 maxLength={120}
-                aria-label="Title"
+                aria-label={t.tasks.titleLabel}
               />
             </label>
             <label className={styles.field}>
               <textarea
                 className={styles.textarea}
                 name="description"
-                placeholder="More details (optional)"
+                placeholder={tp.moreDetails}
                 maxLength={2000}
-                aria-label="Details"
+                aria-label={t.tasks.detailsLabel}
               />
             </label>
           </div>
@@ -94,21 +96,21 @@ export function ReportProblemButton({ userId }: { userId: string }) {
         <div className={styles.fieldGroup}>
           <div className={styles.fields}>
             <label className={styles.field}>
-              <span className={styles.fieldName}>Category</span>
+              <span className={styles.fieldName}>{tp.category}</span>
               <select className={styles.select} name="category" defaultValue="maintenance">
                 {PROBLEM_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {tp.categories[c.id]}
                   </option>
                 ))}
               </select>
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldName}>Location</span>
+              <span className={styles.fieldName}>{tp.location}</span>
               <input
                 className={`${styles.input} ${styles.inputEnd}`}
                 name="location"
-                placeholder="e.g. Building B, stairs"
+                placeholder={tp.locationPlaceholder}
                 maxLength={120}
               />
             </label>
@@ -120,17 +122,17 @@ export function ReportProblemButton({ userId }: { userId: string }) {
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  setUploadError(file && file.size > MAX_BYTES ? "Photos can be up to 5 MB." : null);
+                  setUploadError(file && file.size > MAX_BYTES ? tp.photoTooBig : null);
                   setPreview(file ? URL.createObjectURL(file) : null);
                 }}
               />
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={styles.photoPreview} src={preview} alt="Selected photo" />
+                <img className={styles.photoPreview} src={preview} alt={tp.selectedPhoto} />
               ) : (
                 <CameraIcon size={22} />
               )}
-              {preview ? "Change photo" : "Add a photo"}
+              {preview ? tp.changePhoto : tp.addPhoto}
             </label>
           </div>
         </div>

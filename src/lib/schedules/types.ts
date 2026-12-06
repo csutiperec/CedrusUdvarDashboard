@@ -16,6 +16,11 @@ export interface Person {
   avatar_url: string | null;
 }
 
+/** The person's name, or `fallback` ("Resident" in the viewer's language). */
+export function displayName(person: Person | null | undefined, fallback: string): string {
+  return person?.full_name?.trim() || fallback;
+}
+
 export interface Booking {
   id: string;
   amenity_id: AmenityId;
@@ -34,15 +39,23 @@ export interface Slot {
   isPast: boolean;
 }
 
+export type TrashTaskKind = "out" | "in";
+
 export interface TrashDuty {
-  duty_date: string;
+  duty_date: string; // the collection day
+  task: TrashTaskKind;
   user_id: string;
   completed_at: string | null;
   profile: Person | null;
 }
 
-export interface TrashDay {
+/** One job on the bin rota: put out (evening before) or bring in (collection day). */
+export interface TrashTask {
+  /** Day the job is done. */
   date: string;
+  /** Collection day it belongs to. */
+  collection: string;
+  kind: TrashTaskKind;
   label: string;
   duty: TrashDuty | null;
 }

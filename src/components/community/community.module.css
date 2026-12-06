@@ -1,8 +1,10 @@
 /* Community pages: tasks, leaderboard, problems.
-   iOS inset-grouped lists, segmented controls and sheets, built on globals.css tokens. */
+   HIG inset grouped lists in a flat content layer, capsule buttons and segmented
+   controls, and sheets. Colour is semantic only: accent for actions, green to
+   confirm, red to remove; everything else stays neutral. */
 
 .page {
-  max-width: 760px;
+  max-width: 880px;
 }
 
 .section {
@@ -13,17 +15,16 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin: 0 var(--space-4) 6px;
-  font-size: 13px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  margin: 0 var(--space-4) 8px;
+  font: var(--text-subhead);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--secondary-label);
 }
 
 .footnote {
   margin: var(--space-2) var(--space-4) 0;
-  font-size: 13px;
+  font: var(--text-footnote);
   color: var(--secondary-label);
 }
 
@@ -32,8 +33,7 @@
 .group {
   list-style: none;
   background: var(--surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-group);
   overflow: hidden;
 }
 
@@ -42,14 +42,15 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: 12px var(--space-4);
+  min-height: 52px;
+  padding: 12px var(--space-4) 12px 18px;
 }
 
 .row + .row::before {
   content: "";
   position: absolute;
   top: 0;
-  left: var(--space-4);
+  left: 18px;
   right: 0;
   height: 0.5px;
   background: var(--separator);
@@ -72,13 +73,12 @@
 }
 
 .rowTitle {
-  font-size: 17px;
-  font-weight: 500;
+  font: var(--text-body);
   overflow-wrap: anywhere;
 }
 
 .rowText {
-  font-size: 15px;
+  font: var(--text-subhead);
   color: var(--label);
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -89,7 +89,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
-  font-size: 13px;
+  font: var(--text-footnote);
   color: var(--secondary-label);
 }
 
@@ -108,10 +108,10 @@
 
 .note {
   margin-top: 6px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  border-radius: 14px;
   background: var(--fill);
-  font-size: 15px;
+  font: var(--text-subhead);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -144,9 +144,9 @@
   flex-direction: column;
   align-items: center;
   padding: 6px 8px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--indigo) 14%, transparent);
-  color: var(--indigo);
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--label);
   font-family: var(--font-rounded);
   line-height: 1.1;
 }
@@ -160,14 +160,15 @@
 .pointsUnit {
   font-size: 11px;
   font-weight: 600;
+  color: var(--secondary-label);
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font: var(--text-caption);
   font-weight: 600;
   color: var(--tint, var(--secondary-label));
   background: color-mix(in srgb, var(--tint, var(--secondary-label)) 14%, transparent);
@@ -184,12 +185,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 15px;
+  min-height: 34px;
+  font: var(--text-subhead);
   font-weight: 600;
   border-radius: var(--radius-pill);
-  padding: 7px 16px;
+  padding: 0 16px;
   white-space: nowrap;
-  transition: opacity 0.15s var(--ease), transform 0.1s var(--ease);
+  transition: opacity 0.15s var(--ease), transform 0.2s var(--spring), filter 0.15s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -198,28 +200,39 @@
   background: var(--tint, var(--accent));
 }
 
+/* Prominent: the one primary action, colour on the background. */
+.buttonFilled:hover {
+  filter: brightness(1.06);
+}
+
+/* Secondary: neutral fill, tinted label (the HIG's "gray" button). */
 .buttonTinted {
   color: var(--tint, var(--accent));
-  background: color-mix(in srgb, var(--tint, var(--accent)) 15%, transparent);
+  background: var(--fill);
+}
+
+.buttonTinted:hover,
+.buttonDestructive:hover {
+  background: var(--fill-strong);
 }
 
 .buttonDestructive {
   color: var(--red);
-  background: color-mix(in srgb, var(--red) 12%, transparent);
+  background: var(--fill);
 }
 
 .buttonPlain {
   color: var(--tint, var(--accent));
   font-weight: 400;
-  padding: 7px 6px;
+  padding: 0 8px;
 }
 
 .buttonFilled:active,
 .buttonTinted:active,
 .buttonDestructive:active,
 .buttonPlain:active {
-  transform: scale(0.96);
-  opacity: 0.75;
+  transform: scale(0.95);
+  opacity: 0.8;
 }
 
 .buttonFilled:disabled,
@@ -234,7 +247,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  min-height: 32px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   font-size: 14px;
   font-weight: 600;
@@ -260,22 +274,19 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  border-radius: var(--radius-group);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
 
 .statLabel {
-  font-size: 13px;
+  font: var(--text-footnote);
   color: var(--secondary-label);
 }
 
 .statValue {
+  font: var(--text-title1);
   font-family: var(--font-rounded);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
@@ -293,27 +304,43 @@
 
 .segmented {
   display: flex;
-  padding: 2px;
-  border-radius: 9px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
   background: var(--fill);
   margin-bottom: var(--space-5);
 }
 
 .segment {
   flex: 1;
-  text-align: center;
-  padding: 6px 12px;
-  border-radius: 7px;
-  font-size: 13px;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font: var(--text-subhead);
+  font-size: 14px;
   font-weight: 500;
   color: var(--label);
-  transition: background 0.2s var(--ease);
+  white-space: nowrap;
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 
 .segmentActive {
   background: var(--surface-elevated);
   font-weight: 600;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+/* Community page switcher: phones only (the sidebar covers wider screens). */
+.switcher {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .switcher {
+    display: flex;
+    margin-bottom: var(--space-3);
+  }
 }
 
 /* ---------- Leaderboard ---------- */
@@ -332,9 +359,8 @@
   align-items: center;
   gap: 6px;
   padding: var(--space-4) var(--space-2);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-group);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
   text-align: center;
   min-width: 0;
 }
@@ -408,16 +434,6 @@
 
 /* ---------- Problems ---------- */
 
-.categoryTile {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
 .photo {
   display: block;
   margin-top: var(--space-2);
@@ -425,7 +441,7 @@
   max-width: 360px;
   max-height: 240px;
   object-fit: cover;
-  border-radius: var(--radius-md);
+  border-radius: 18px;
   background: var(--fill);
 }
 
@@ -436,7 +452,7 @@
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   border: none;
-  border-radius: var(--radius-card);
+  border-radius: 34px;
   padding: 0;
   background: var(--bg);
   color: var(--label);
@@ -444,8 +460,7 @@
 }
 
 .sheet::backdrop {
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .sheet[open] {
@@ -460,12 +475,12 @@
 }
 
 @media (max-width: 760px) {
+  /* Floats inset from the screen edges, like an iOS 26 partial-height sheet. */
   .sheet {
-    margin: auto 0 0;
-    width: 100vw;
-    max-width: 100vw;
-    border-radius: 14px 14px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    margin: auto 8px calc(8px + env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    border-radius: 34px;
   }
 
   .sheet[open] {
@@ -485,31 +500,43 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 12px var(--space-4);
-  background: var(--material-thick);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 0.5px solid var(--separator);
+  padding: 14px 14px 6px;
+  background: linear-gradient(var(--bg) 70%, transparent);
   z-index: 1;
 }
 
 .sheetTitle {
-  font-size: 17px;
-  font-weight: 600;
+  font: var(--text-headline);
   text-align: center;
+}
+
+/* Bar buttons are glass capsules; only Done carries the accent colour. */
+.sheetCancel,
+.sheetDone {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font: var(--text-body);
+  transition: transform 0.2s var(--spring), filter 0.15s var(--ease);
 }
 
 .sheetCancel {
   justify-self: start;
-  color: var(--accent);
-  font-size: 17px;
+  color: var(--label);
+  background: var(--glass-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), inset 0 0 0 0.5px var(--glass-stroke);
 }
 
 .sheetDone {
   justify-self: end;
-  color: var(--accent);
-  font-size: 17px;
+  color: #fff;
+  background: var(--accent);
   font-weight: 600;
+}
+
+.sheetCancel:active,
+.sheetDone:active {
+  transform: scale(0.95);
 }
 
 .sheetDone:disabled {
@@ -534,15 +561,14 @@
 
 .fieldLabel {
   margin: 0 var(--space-4);
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font: var(--text-subhead);
+  font-weight: 600;
   color: var(--secondary-label);
 }
 
 .fields {
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-group);
   overflow: hidden;
 }
 
@@ -551,15 +577,15 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 46px;
-  padding: 0 var(--space-4);
+  min-height: 50px;
+  padding: 0 18px;
 }
 
 .field + .field::before {
   content: "";
   position: absolute;
   top: 0;
-  left: var(--space-4);
+  left: 18px;
   right: 0;
   height: 0.5px;
   background: var(--separator);
@@ -627,9 +653,9 @@
 
 .chip span {
   display: inline-block;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
-  font-size: 15px;
+  font: var(--text-subhead);
   font-weight: 600;
   background: var(--surface);
   color: var(--label);
@@ -684,9 +710,26 @@
   font: inherit;
   font-size: 15px;
   color: var(--label);
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 0 14px;
   border: none;
   border-radius: var(--radius-pill);
   background: var(--fill);
   outline: none;
+}
+
+/* Rows opened from an Overview card: clear the top bar, flash briefly. */
+.row[id] {
+  scroll-margin-top: calc(var(--topbar-height) + 24px);
+}
+
+.row:target {
+  animation: targetFlash 1.6s var(--ease);
+}
+
+@keyframes targetFlash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
 }

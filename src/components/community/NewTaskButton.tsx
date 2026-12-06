@@ -4,11 +4,14 @@ import { useActionState, useEffect, useState } from "react";
 import { PlusIcon } from "@/components/ui/icons";
 import { createTask } from "@/lib/community/actions";
 import { Sheet } from "./Sheet";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
 const POINT_OPTIONS = [5, 10, 20, 50];
 
 export function NewTaskButton({ today }: { today: string }) {
+  const { t } = useI18n();
+  const tt = t.tasks;
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [state, action] = useActionState(createTask, null);
@@ -25,17 +28,16 @@ export function NewTaskButton({ today }: { today: string }) {
       <button
         type="button"
         className={styles.buttonFilled}
-        style={{ "--tint": "var(--indigo)" } as React.CSSProperties}
         onClick={() => setOpen(true)}
       >
-        <PlusIcon size={16} /> New task
+        <PlusIcon size={16} /> {tt.newTask}
       </button>
 
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="New task"
-        submitLabel="Post"
+        title={tt.newTask}
+        submitLabel={tt.post}
         action={action}
         formKey={formKey}
       >
@@ -45,20 +47,20 @@ export function NewTaskButton({ today }: { today: string }) {
               <input
                 className={styles.input}
                 name="title"
-                placeholder="What needs doing?"
+                placeholder={tt.titlePlaceholder}
                 required
                 minLength={3}
                 maxLength={120}
-                aria-label="Title"
+                aria-label={tt.titleLabel}
               />
             </label>
             <label className={styles.field}>
               <textarea
                 className={styles.textarea}
                 name="description"
-                placeholder="Details (optional)"
+                placeholder={tt.detailsPlaceholder}
                 maxLength={2000}
-                aria-label="Details"
+                aria-label={tt.detailsLabel}
               />
             </label>
           </div>
@@ -66,18 +68,17 @@ export function NewTaskButton({ today }: { today: string }) {
 
         <div className={styles.fieldGroup}>
           <span className={styles.fieldLabel} id="points-label">
-            Points
+            {tt.pointsLabel}
           </span>
           <div
             className={styles.chips}
             role="radiogroup"
             aria-labelledby="points-label"
-            style={{ "--tint": "var(--indigo)" } as React.CSSProperties}
           >
             {POINT_OPTIONS.map((p) => (
               <label key={p} className={styles.chip}>
                 <input type="radio" name="points" value={p} defaultChecked={p === 10} />
-                <span>{p} pts</span>
+                <span>{p} {t.common.pts}</span>
               </label>
             ))}
           </div>
@@ -86,7 +87,7 @@ export function NewTaskButton({ today }: { today: string }) {
         <div className={styles.fieldGroup}>
           <div className={styles.fields}>
             <label className={styles.field}>
-              <span className={styles.fieldName}>Due</span>
+              <span className={styles.fieldName}>{tt.due}</span>
               <input
                 className={`${styles.input} ${styles.inputEnd}`}
                 type="date"
@@ -96,7 +97,7 @@ export function NewTaskButton({ today }: { today: string }) {
             </label>
           </div>
           <p className={styles.footnote}>
-            Someone else picks it up. When they mark it done, you confirm and they get the points.
+            {tt.newTaskFootnote}
           </p>
         </div>
 

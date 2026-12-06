@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/lib/i18n/client";
 import styles from "./community.module.css";
 
 type SheetProps = {
@@ -17,15 +18,17 @@ type SheetProps = {
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
+  const { t } = useI18n();
   return (
     <button type="submit" className={styles.sheetDone} disabled={pending}>
-      {pending ? "Saving…" : label}
+      {pending ? t.common.saving : label}
     </button>
   );
 }
 
 /** iOS-style modal sheet: bottom sheet on phones, centred card on larger screens. */
 export function Sheet({ open, onClose, title, action, submitLabel, formKey, children }: SheetProps) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function Sheet({ open, onClose, title, action, submitLabel, formKey, chil
       <form key={formKey} action={action}>
         <div className={styles.sheetBar}>
           <button type="button" className={styles.sheetCancel} onClick={onClose}>
-            Cancel
+            {t.common.cancel}
           </button>
           <h2 className={styles.sheetTitle}>{title}</h2>
           <SubmitButton label={submitLabel} />

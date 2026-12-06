@@ -1,17 +1,16 @@
+/* A section in the flat content layer: no shadow, depth comes from the glass layer. */
 .card {
   background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-group);
   padding: var(--space-5);
 }
 
 .interactive {
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition: background 0.15s var(--ease), transform 0.2s var(--spring);
 }
 
 .interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-float);
+  background: color-mix(in srgb, var(--surface) 92%, var(--label));
 }
 
 .interactive:active {

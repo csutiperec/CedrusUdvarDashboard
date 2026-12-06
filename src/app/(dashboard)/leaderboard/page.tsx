@@ -1,14 +1,20 @@
+import { PendingContent, PendingScope } from "@/components/ui/PendingScope";
 import type { Metadata } from "next";
 import { Segmented } from "@/components/community/Segmented";
 import styles from "@/components/community/community.module.css";
 import { Avatar } from "@/components/ui/Avatar";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunitySwitcher } from "@/components/community/CommunitySwitcher";
 import { requireUser } from "@/lib/auth";
 import { getLeaderboard } from "@/lib/community/data";
 import { monthName } from "@/lib/community/format";
 import { displayName, type LeaderboardRow } from "@/lib/community/types";
+import { capitalize } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Leaderboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.leaderboard.title };
+}
 
 const MEDALS = ["#f5b800", "#a1a1aa", "#c8773a"]; // gold, silver, bronze
 
@@ -35,6 +41,9 @@ export default async function LeaderboardPage({
   searchParams: Promise<{ period?: string }>;
 }) {
   const user = await requireUser();
+  const { locale, t } = await getI18n();
+  const tl = t.leaderboard;
+  const name = (r: LeaderboardRow) => displayName(r, t.common.aResident);
   const period = (await searchParams).period === "all" ? "all" : "month";
   const rows = rank(await getLeaderboard(), period);
   const me = rows.find((r) => r.user_id === user.id);
@@ -43,29 +52,29 @@ export default async function LeaderboardPage({
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} window`}>
       <PageHeader
-        title="Leaderboard"
-        subtitle={
-          me
-            ? `You're #${me.rank} with ${me.score} points${period === "month" ? " this month" : ""}.`
-            : "Points come from finishing community tasks."
-        }
+        app="leaderboard"
+        title={tl.title}
+        subtitle={me ? tl.youAre(me.rank, me.score, period === "month") : tl.pointsFrom}
       />
+      <CommunitySwitcher />
 
+      <PendingScope>
       <Segmented
-        label="Period"
+        label={tl.period}
         value={period}
         options={[
-          { value: "month", label: monthName(), href: "/leaderboard" },
-          { value: "all", label: "All time", href: "/leaderboard?period=all" },
+          { value: "month", label: capitalize(monthName(locale)), href: "/leaderboard" },
+          { value: "all", label: tl.allTime, href: "/leaderboard?period=all" },
         ]}
       />
 
+      <PendingContent>
       {rows.length === 0 ? (
         <div className={`${styles.group} ${styles.empty}`}>
-          <p className={styles.emptyTitle}>No points yet{period === "month" ? " this month" : ""}</p>
-          <p>Finish a task to get on the board.</p>
+          <p className={styles.emptyTitle}>{tl.noPoints(period === "month")}</p>
+          <p>{tl.finishToGetOn}</p>
         </div>
       ) : (
         <>
@@ -77,7 +86,7 @@ export default async function LeaderboardPage({
               >
                 <span className={styles.podiumAvatar}>
                   <Avatar
-                    name={displayName(r)}
+                    name={name(r)}
                     src={r.avatar_url}
                     size={r.rank === 1 ? 64 : 52}
                   />
@@ -86,11 +95,11 @@ export default async function LeaderboardPage({
                   </span>
                 </span>
                 <span className={styles.podiumName}>
-                  {r.user_id === user.id ? "You" : displayName(r)}
+                  {r.user_id === user.id ? t.common.you : name(r)}
                 </span>
                 <span className={styles.podiumPoints}>
                   {r.score}
-                  <span className={styles.scoreUnit}>pts</span>
+                  <span className={styles.scoreUnit}>{t.common.pts}</span>
                 </span>
               </div>
             ))}
@@ -106,18 +115,18 @@ export default async function LeaderboardPage({
                   }`}
                 >
                   <span className={styles.rank}>{r.rank}</span>
-                  <Avatar name={displayName(r)} src={r.avatar_url} size={36} />
+                  <Avatar name={name(r)} src={r.avatar_url} size={36} />
                   <div className={styles.rowMain}>
                     <span className={styles.rowTitle}>
-                      {r.user_id === user.id ? "You" : displayName(r)}
+                      {r.user_id === user.id ? t.common.you : name(r)}
                     </span>
                     <span className={styles.rowMeta}>
-                      {r.tasks_done} {r.tasks_done === 1 ? "task" : "tasks"} done in total
+                      {tl.tasksDoneTotal(r.tasks_done)}
                     </span>
                   </div>
                   <span className={styles.score}>
                     {r.score}
-                    <span className={styles.scoreUnit}>pts</span>
+                    <span className={styles.scoreUnit}>{t.common.pts}</span>
                   </span>
                 </li>
               ))}
@@ -127,8 +136,10 @@ export default async function LeaderboardPage({
       )}
 
       {!me && rows.length > 0 && (
-        <p className={styles.footnote}>You&apos;re not on the board yet. Finish a task to join.</p>
+        <p className={styles.footnote}>{tl.notOnBoard}</p>
       )}
+      </PendingContent>
+      </PendingScope>
     </div>
   );
 }
