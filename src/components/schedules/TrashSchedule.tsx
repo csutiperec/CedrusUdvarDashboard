@@ -59,8 +59,9 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
   const todays = tasks.filter((job) => job.date === date);
 
   return (
-    <div className={calendar.page} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
+    <div className={`${calendar.page} window`} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
       <PageHeader
+        app="trash"
         title={t.trash.title}
         subtitle={t.trash.subtitle}
       />

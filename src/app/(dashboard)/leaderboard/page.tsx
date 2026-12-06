@@ -52,12 +52,13 @@ export default async function LeaderboardPage({
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
 
   return (
-    <div className={styles.page}>
-      <CommunitySwitcher />
+    <div className={`${styles.page} window`}>
       <PageHeader
+        app="leaderboard"
         title={tl.title}
         subtitle={me ? tl.youAre(me.rank, me.score, period === "month") : tl.pointsFrom}
       />
+      <CommunitySwitcher />
 
       <PendingScope>
       <Segmented

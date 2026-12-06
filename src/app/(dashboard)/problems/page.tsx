@@ -29,13 +29,14 @@ export default async function ProblemsPage({
   ]);
 
   return (
-    <div className={styles.page}>
-      <CommunitySwitcher />
+    <div className={`${styles.page} window`}>
       <PageHeader
+        app="problems"
         title={tp.title}
         subtitle={tp.subtitle}
         actions={<ReportProblemButton userId={user.id} />}
       />
+      <CommunitySwitcher />
 
       <PendingScope>
       <Segmented

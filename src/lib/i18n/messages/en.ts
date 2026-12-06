@@ -53,6 +53,12 @@ export const en = {
     openCount: (n: number) => `${n} open`,
     pointsBadge: (n: number) => `${n} pts`,
     settingsSubtitle: "Language, account",
+    seeAll: "See all",
+    apps: "Apps",
+    noBookings: "Nothing booked yet",
+    nextJobs: "Next bin jobs",
+    rank: (n: number) => `#${n} on the leaderboard`,
+    upcoming: (n: number) => `${n} upcoming`,
   },
   settings: {
     title: "Settings",

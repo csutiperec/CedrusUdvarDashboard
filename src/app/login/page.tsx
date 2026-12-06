@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AppIcon } from "@/components/ui/AppIcon";
-import { CedarFillIcon } from "@/components/ui/icons";
 import { LOCALES } from "@/lib/i18n/config";
 import { setLocale } from "@/lib/i18n/actions";
 import { getI18n } from "@/lib/i18n/server";
@@ -22,7 +21,7 @@ export default async function LoginPage({
   return (
     <main className={styles.page}>
       <div className={styles.panel}>
-        <AppIcon icon={CedarFillIcon} tint="var(--green)" size={84} className={styles.appIcon} />
+        <AppIcon app="cedar" size={84} className={styles.appIcon} />
         <h1 className={styles.title}>{t.app.name}</h1>
         <p className={styles.subtitle}>{t.login.subtitle}</p>
         <FacebookButton next={next} />

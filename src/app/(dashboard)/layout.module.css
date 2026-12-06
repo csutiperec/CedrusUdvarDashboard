@@ -1,17 +1,15 @@
 .main {
-  margin-left: var(--sidebar-width);
   min-height: 100vh;
-  padding: var(--space-6) var(--space-6) var(--space-7);
+  padding: calc(var(--topbar-height) + 36px) var(--space-6) var(--space-7);
 }
 
 .content {
-  max-width: 1040px;
+  max-width: 1160px;
   margin: 0 auto;
 }
 
 @media (max-width: 760px) {
   .main {
-    margin-left: 0;
-    padding: var(--space-4) var(--space-4) calc(104px + env(safe-area-inset-bottom));
+    padding: calc(var(--topbar-height) + 16px) 12px calc(104px + env(safe-area-inset-bottom));
   }
 }

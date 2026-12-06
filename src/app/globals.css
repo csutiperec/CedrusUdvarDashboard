@@ -83,6 +83,19 @@
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --sidebar-width: 280px;        /* includes the 10px float inset */
+  --topbar-height: 56px;
+
+  /* iCloud.com look: a blue backdrop with curved bands, content in "windows"
+     (widgets) with a translucent tinted header band and a solid body. */
+  --backdrop-base: linear-gradient(155deg, #b4e2fd 0%, #79c3f9 30%, #4c98f2 62%, #3473e8 100%);
+  --band-light: rgba(176, 228, 255, 0.85);
+  --band-mid: rgba(110, 190, 250, 0.55);
+  --band-deep: rgba(36, 98, 226, 0.5);
+  --window-bg: #f4f5f8;
+  --window-head: rgba(232, 240, 252, 0.9);
+  --widget-bg: #ffffff;
+  --widget-shadow: 0 1px 2px rgba(16, 60, 140, 0.08), 0 14px 40px rgba(16, 60, 140, 0.16);
+  --topbar-bg: rgba(200, 228, 252, 0.55);
 
   color-scheme: light dark;
 }
@@ -122,6 +135,16 @@
     --pink: #ff375f;
 
     --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.6);
+
+    --backdrop-base: linear-gradient(155deg, #0d2350 0%, #0b2a66 40%, #0a347f 70%, #082a6a 100%);
+    --band-light: rgba(40, 110, 200, 0.45);
+    --band-mid: rgba(30, 80, 170, 0.45);
+    --band-deep: rgba(4, 18, 60, 0.6);
+    --window-bg: #0f0f12;
+    --window-head: rgba(36, 40, 52, 0.92);
+    --widget-bg: #1c1c1e;
+    --widget-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 40px rgba(0, 0, 0, 0.45);
+    --topbar-bg: rgba(14, 30, 70, 0.55);
   }
 }
 
@@ -147,7 +170,7 @@ body {
 }
 
 body {
-  background: var(--bg);
+  background: var(--backdrop-base);
   color: var(--label);
   font: var(--text-body);        /* iOS body: 17pt */
   letter-spacing: -0.026em;
@@ -188,4 +211,38 @@ button {
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 0 0 0.5px var(--glass-stroke),
     inset 0 1px 0 var(--glass-edge);
+}
+
+/* The iCloud backdrop: soft curved bands over the blue gradient. Fixed, so
+   content scrolls over it, and drawn once on a layer of its own. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 95% at -18% 112%, var(--band-light) 0 42%, transparent 42.3%),
+    radial-gradient(120% 90% at -10% 118%, var(--band-mid) 0 52%, transparent 52.3%),
+    radial-gradient(85% 130% at 118% 30%, var(--band-deep) 0 46%, transparent 46.3%),
+    radial-gradient(70% 70% at 62% -30%, rgba(255, 255, 255, 0.16) 0 55%, transparent 55.3%),
+    var(--backdrop-base);
+}
+
+/* A page "window", like an iCloud app widget: the PageHeader inside becomes
+   its tinted header band, and the body is a solid surface. */
+.window {
+  margin: 0 auto;
+  padding: 0 28px 28px;
+  border-radius: 28px;
+  background: var(--window-bg);
+  box-shadow: var(--widget-shadow);
+  overflow: clip;
+}
+
+@media (max-width: 760px) {
+  .window {
+    padding: 0 16px 20px;
+    border-radius: 24px;
+  }
 }

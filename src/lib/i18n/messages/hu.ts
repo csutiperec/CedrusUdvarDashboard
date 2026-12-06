@@ -51,6 +51,12 @@ export const hu: Messages = {
     openCount: (n) => `${n} nyitott`,
     pointsBadge: (n) => `${n} pont`,
     settingsSubtitle: "Nyelv, fiók",
+    seeAll: "Összes",
+    apps: "Alkalmazások",
+    noBookings: "Még nincs foglalásod",
+    nextJobs: "Következő kukás feladatok",
+    rank: (n) => `${n}. hely a ranglistán`,
+    upcoming: (n) => `${n} közelgő`,
   },
   settings: {
     title: "Beállítások",

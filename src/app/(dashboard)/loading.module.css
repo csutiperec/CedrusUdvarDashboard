@@ -1,5 +1,5 @@
 .page {
-  max-width: 760px;
+  max-width: 880px;
   animation: appear 0.2s var(--ease) 0.08s both;
 }
 
@@ -9,18 +9,33 @@
   animation: pulse 1.4s ease-in-out infinite;
 }
 
+/* Mirrors the PageHeader band. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -28px 24px;
+  padding: 18px 28px;
+  background: var(--window-head);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 22.5%;
+}
+
 .title {
-  width: 220px;
-  max-width: 60%;
-  height: 34px;
-  margin-bottom: var(--space-2);
+  width: 180px;
+  height: 28px;
+  margin-bottom: 6px;
 }
 
 .subtitle {
-  width: 340px;
-  max-width: 85%;
-  height: 17px;
-  margin-bottom: var(--space-5);
+  width: 300px;
+  max-width: 60vw;
+  height: 15px;
 }
 
 .group {

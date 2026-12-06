@@ -73,13 +73,14 @@ export default async function TasksPage() {
   );
 
   return (
-    <div className={styles.page}>
-      <CommunitySwitcher />
+    <div className={`${styles.page} window`}>
       <PageHeader
+        app="tasks"
         title={tt.title}
         subtitle={tt.subtitle}
         actions={<NewTaskButton today={today} />}
       />
+      <CommunitySwitcher />
 
       <div className={styles.stats}>
         <Link href="/leaderboard" className={styles.stat}>

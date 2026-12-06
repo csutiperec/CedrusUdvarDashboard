@@ -1,27 +1,35 @@
+/* Spans the full width of its .window (cancels the window's side padding). */
 .header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 var(--space-5);
+  align-items: center;
+  gap: 14px;
+  margin: 0 -28px 24px;
+  padding: 18px 28px;
+  background: var(--window-head);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
 }
 
 .eyebrow {
   font: var(--text-footnote);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0;
   color: var(--secondary-label);
 }
 
-/* iOS Large Title */
 .title {
-  font: var(--text-large-title);
-  letter-spacing: -0.012em;
+  font: var(--text-title1);
+  letter-spacing: -0.014em;
 }
 
 .subtitle {
-  margin-top: 2px;
+  margin-top: 1px;
   font: var(--text-subhead);
   letter-spacing: -0.015em;
   color: var(--secondary-label);
@@ -37,6 +45,20 @@
 @media (max-width: 760px) {
   .header {
     flex-wrap: wrap;
-    align-items: flex-start;
+    margin: 0 -16px 16px;
+    padding: 14px 16px;
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .title {
+    font: var(--text-title2);
+  }
+
+  .actions {
+    width: 100%;
   }
 }

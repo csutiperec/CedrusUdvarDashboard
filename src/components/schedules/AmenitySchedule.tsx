@@ -96,8 +96,8 @@ export async function AmenitySchedule({
       ];
 
   return (
-    <div className={calendar.page} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
-      <PageHeader title={name} subtitle={rules.join(" · ")} />
+    <div className={`${calendar.page} window`} style={{ "--tint": TINT[amenityId] } as React.CSSProperties}>
+      <PageHeader app={amenityId} title={name} subtitle={rules.join(" · ")} />
       <CalendarToolbar view={view} date={date} views={VIEWS} hrefFor={hrefFor} />
 
       {view === "month" && (

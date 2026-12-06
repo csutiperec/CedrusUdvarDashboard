@@ -19,10 +19,9 @@ import {
 export type NavGroup = "Home" | "Schedules" | "Community";
 
 /**
- * Sidebar destinations (iPad / Mac width). Labels come from the i18n
- * messages (t.nav.items[href]); `label` is the English fallback. The sidebar uses the outline `icon`
- * in the accent colour, as the HIG recommends. `iconFill` and `tint` make the
- * iOS-style app icon tiles on the Overview list.
+ * Pages in the top bar, in order. Labels come from the i18n messages
+ * (t.nav.items[href]); `label` is the English fallback. The app icon for each
+ * page is in APP_FOR_HREF (components/ui/AppIcon.tsx).
  */
 export const navItems = [
   { href: "/", label: "Overview", group: "Home", icon: HomeIcon, iconFill: HomeFillIcon, tint: "var(--blue)" },

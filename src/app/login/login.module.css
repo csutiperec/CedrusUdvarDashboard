@@ -3,10 +3,6 @@
   display: grid;
   place-items: center;
   padding: var(--space-5) var(--space-4);
-  background:
-    radial-gradient(60rem 40rem at 15% 10%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 60%),
-    radial-gradient(50rem 40rem at 90% 90%, color-mix(in srgb, var(--green) 20%, transparent), transparent 60%),
-    var(--bg);
 }
 
 .panel {

@@ -14,8 +14,8 @@ export default async function SettingsPage() {
   const { t } = await getI18n();
 
   return (
-    <>
-      <PageHeader title={t.settings.title} />
+    <div className="window">
+      <PageHeader app="settings" title={t.settings.title} />
 
       <div className={styles.sections}>
         <section>
@@ -45,6 +45,6 @@ export default async function SettingsPage() {
           </ul>
         </section>
       </div>
-    </>
+    </div>
   );
 }
