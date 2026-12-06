@@ -14,10 +14,6 @@ export async function legalLocale(lang: string | undefined): Promise<Locale> {
   return isLocale(lang) ? lang : getLocale();
 }
 
-/** Fills in the operator's name. */
-function fill(text: string): string {
-  return text.replaceAll("{operator}", LEGAL.operator);
-}
 
 /**
  * A public, signed-out page (privacy policy, data deletion) in the app's
@@ -40,6 +36,7 @@ export function LegalPage({
   numbered?: boolean;
 }) {
   const t = getMessages(locale);
+  const fill = (text: string) => text.replaceAll("{operator}", LEGAL.operator[locale]);
   const updated = capitalize(
     new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(
       new Date(LEGAL.lastUpdated),

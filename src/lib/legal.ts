@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   /** Who runs the app, is responsible for residents' data and takes requests. */
-  operator: "Peter Csutoras",
+  operator: { en: "Péter Csutorás", hu: "Csutorás Péter" },
   /** Bump when either page's text changes (YYYY-MM-DD). */
   lastUpdated: "2026-12-06",
 } as const;
