@@ -14,18 +14,25 @@
 /* ---------- Hover ----------
    Like iCloud.com: a card grows slightly and lifts when the pointer is over it. */
 .widget,
-.profile,
-.launcher {
+.profile {
   transition: transform 0.35s var(--spring), box-shadow 0.35s var(--ease);
+}
+
+/* The app grid itself stays put; each icon grows on its own. */
+.app > :first-child {
+  transition: transform 0.3s var(--spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .widget:hover,
-  .profile:hover,
-  .launcher:hover {
+  .profile:hover {
     transform: scale(1.02);
     box-shadow: var(--widget-shadow), 0 24px 56px rgba(16, 60, 140, 0.22);
     z-index: 1;
+  }
+
+  .app:hover > :first-child {
+    transform: scale(1.1);
   }
 }
 
