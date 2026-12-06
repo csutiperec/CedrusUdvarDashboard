@@ -70,6 +70,7 @@ export async function releaseTrashDay(_prev: ActionState, form: FormData): Promi
   if (error) return { error: friendly(error.message) };
   if (!count) return { error: "You can only give back your own days." };
   revalidatePath("/trash");
+  revalidatePath("/leaderboard");
   return { ok: true };
 }
 
@@ -85,5 +86,6 @@ export async function setTrashDayDone(_prev: ActionState, form: FormData): Promi
   if (error) return { error: friendly(error.message) };
   if (!count) return { error: "You can only update your own days." };
   revalidatePath("/trash");
+  revalidatePath("/leaderboard");
   return { ok: true };
 }

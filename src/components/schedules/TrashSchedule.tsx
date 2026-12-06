@@ -58,7 +58,7 @@ export async function TrashSchedule({ view: requestedView, date: requestedDate }
     <div className={calendar.page} style={{ "--tint": "var(--green)" } as React.CSSProperties}>
       <PageHeader
         title="Trash"
-        subtitle="Bins go out the evening before collection and come back in on the day. Sign up for either job."
+        subtitle="Bins go out the evening before collection and come back in on the day. Sign up for either job; each one earns 5 points when you tick it off."
       />
 
       <div className={styles.summary}>

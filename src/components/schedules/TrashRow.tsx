@@ -45,7 +45,7 @@ export function TrashRow({ task, me }: { task: TrashTask; me: Person | null }) {
         </span>
         <span className={`${styles.rowSubtitle} ${mine ? styles.mine : ""}`}>
           {duty ? (mine ? "You" : displayName(duty.profile)) : "No one yet"}
-          {done ? " · Done" : task.kind === "out" ? ` · for ${formatDay(task.collection, { weekday: "long" })}'s collection` : ""}
+          {done ? " · Done · +5 points" : task.kind === "out" ? ` · for ${formatDay(task.collection, { weekday: "long" })}'s collection` : ""}
         </span>
         {error && <span className={styles.error} role="alert">{error}</span>}
       </div>
